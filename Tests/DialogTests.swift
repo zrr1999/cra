@@ -102,7 +102,7 @@ enum DialogTests {
 
         checkShareWarning(over: parent)
 
-        let confirmation = AppDialog(title: "Quit Cra?", actions: [DialogAction("Quit"), .cancel])
+        let confirmation = AppDialog(title: "Quit weft?", actions: [DialogAction("Quit"), .cancel])
         RunLoop.current.perform(inModes: [.modalPanel]) {
             MainActor.assumeIsolated {
                 expect(sheet(over: parent).sheetParent === parent, "a synchronous confirmation also uses a native sheet")
@@ -195,7 +195,7 @@ enum DialogTests {
     /// 1.25 pt above the middle of a 27 × 19 pt badge.
     @MainActor
     private static func checkKeyBadges() {
-        let window = AppDialog(title: "Quit Cra?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
+        let window = AppDialog(title: "Quit weft?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
                                icon: .application, buttonSpacing: 49.5, buttonOutset: 10.5).prepareWindow()
         window.setFrameOrigin(NSPoint(x: -10000, y: -10000))
         guard let view = window.contentView else { fatalError("Dialog content missing") }
@@ -306,7 +306,7 @@ enum DialogTests {
     @MainActor
     private static func checkLightSheet() {
         func render() -> NSBitmapImageRep {
-            let window = AppDialog(title: "Quit Cra?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
+            let window = AppDialog(title: "Quit weft?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
                                    icon: .application, buttonSpacing: 49.5, buttonOutset: 10.5).prepareWindow()
             window.setFrameOrigin(NSPoint(x: -10000, y: -10000))
             guard let view = window.contentView else { fatalError("Dialog content missing") }
@@ -378,7 +378,7 @@ enum DialogTests {
             ("rename-profile", AppDialog(title: "Rename your Profile", message: "This won’t affect the names of any of the Spaces associated with this Profile.",
                                          actions: [DialogAction("Save"), .cancel], input: "Work", requiresInput: true,
                                          icon: .none, width: 496, buttonSpacing: 30)),
-            ("quit", AppDialog(title: "Quit Cra?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
+            ("quit", AppDialog(title: "Quit weft?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
                                icon: .application, buttonSpacing: 49.5, buttonOutset: 10.5)),
             ("long-message", AppDialog(title: "Move these spaces to their Arc profiles?", message: Array(repeating: "Work → Work Profile", count: 80).joined(separator: "\n"),
                                        actions: [DialogAction("Move and Restart"), .cancel])),

@@ -40,8 +40,8 @@ struct SettingsTabTests {
     @Test func theFirstTabCarriesTheUsersFirstNameAsArcsDoes() {
         #expect(SettingsTab.sync.title(fullName: "Victor Kildahl Petersen") == "Victor")
         #expect(SettingsTab.sync.title(fullName: "  Ada  ") == "Ada")
-        #expect(SettingsTab.sync.title(fullName: "") == "Cra", "macOS has no name: the app's")
-        #expect(SettingsTab.sync.title == "Cra")
+        #expect(SettingsTab.sync.title(fullName: "") == "weft", "macOS has no name: the app's")
+        #expect(SettingsTab.sync.title == "weft")
         #expect(SettingsTab.general.title(fullName: "Victor") == "General", "the other tabs keep their names")
         #expect(SettingsTab(pane: "sync") == .sync, "links and scenarios still name it sync")
     }

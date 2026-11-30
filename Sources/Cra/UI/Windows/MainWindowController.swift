@@ -153,7 +153,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         window.minSize = NSSize(width: 640, height: 420)
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
-        window.title = "Cra"
+        window.title = "weft"
         // The initializer can shift a saved global frame onto the current screen.
         // Apply it after construction so a window on another display stays there.
         // A test instance (CRA_TEST_SCREEN) keeps every window on its display.
@@ -1423,7 +1423,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         if colors != shell.pageColors { shell.pageColors = colors }
         let bars = toolbarColors(panes: shell.paneIDs)
         if bars != shell.toolbarColors { shell.toolbarColors = bars }
-        if tabID == browsers.visibleTabID { window?.title = store.item(tabID)?.displayTitle ?? "Cra" }
+        if tabID == browsers.visibleTabID { window?.title = store.item(tabID)?.displayTitle ?? "weft" }
         if overlay.findVisible, tabID == browsers.visibleTabID { syncAskOnPage() }
     }
 

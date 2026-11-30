@@ -25,7 +25,7 @@ WIN = (100, 60, 1440, 900)
 BROWSERS = {
     # XBENCH_CRA_APP: another Cra build; XBENCH_CRA_ARGS: switches added to its command line (Cra passes
     # --enable-features/--disable-features lists through to the engine).
-    "cra": dict(app=os.environ.get("XBENCH_CRA_APP", f"{B}/Cra.app/Contents/MacOS/Cra"),
+    "cra": dict(app=os.environ.get("XBENCH_CRA_APP", f"{B}/weft.app/Contents/MacOS/Cra"),
                 args=["--no-sandbox", *os.environ.get("XBENCH_CRA_ARGS", "").split()],
                 env=lambda p: {"CRA_DATA_DIR": p, "CRA_SYNC_ICLOUD_DIR": p + "-sync"}, blank_tab=False),
     # An older Cra release, for "before and after" (README: Against an older Cra).

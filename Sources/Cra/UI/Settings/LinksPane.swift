@@ -18,7 +18,7 @@ struct LinksPane: View {
                     // Air Traffic Control first (Victor, 30 Nov 2026; Arc has it last).
                     SettingsCard {
                         SettingsCardRow {
-                            Text("Choose where links open inside Cra.").font(.system(size: 13))
+                            Text("Choose where links open inside weft.").font(.system(size: 13))
                                 .help(routesDetail)
                         } trailing: {
                             Button("Air Traffic Control…") { showsAirTrafficControl = true }

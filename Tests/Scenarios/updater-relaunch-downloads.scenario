@@ -15,9 +15,9 @@ cra://debug?updaterRelaunch=Keep%20browsing
 wait 4
 expect-log updater relaunch Keep browsing: asked over a browser window \(fits\), answered$
 # A test copy has no update to restart into, so Close Cra answers and nothing quits.
-cra://debug?updaterRelaunch=Close%20Cra
+cra://debug?updaterRelaunch=Close%20weft
 wait 4
-expect-log updater relaunch Close Cra: asked over a browser window \(fits\), answered$
+expect-log updater relaunch Close weft: asked over a browser window \(fits\), answered$
 cra://debug?downloadDestination=cancel
 wait 2
 cra://debug?downloadGuards=cancelled

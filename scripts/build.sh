@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds Cra.app into build/Cra.app.
+# Builds weft.app into build/weft.app.
 #   scripts/build.sh            release build, ad-hoc signed
 #   scripts/build.sh debug      debug build
 #   CRA_SIGN_IDENTITY="Developer ID Application: …" scripts/build.sh
@@ -7,10 +7,10 @@
 #   CRA_PROVISIONING_PROFILE=<path> (with CRA_SIGN_IDENTITY)
 #                               adds the passkey entitlements the profile grants
 #   CRA_INSTALL_DIR=<dir> scripts/build.sh
-#                               also copies the app to <dir>/Cra.app
+#                               also copies the app to <dir>/weft.app
 #   CRA_ARCH=x86_64 scripts/build.sh
 #                               builds for the other CPU (arm64 or x86_64) into
-#                               build/<arch>/Cra.app, with that CPU's engine in
+#                               build/<arch>/weft.app, with that CPU's engine in
 #                               vendor/engine-<arch> and SwiftPM's files in build/swiftpm-<arch>
 # Cra runs on Chrome's own framework with Cra's layer (docs/chromium-engine.md), the engine
 # scripts/fetch-engine.sh downloads into vendor/engine (vendor/engine-<arch> for the other CPU).
@@ -19,7 +19,7 @@
 #   CRA_ENGINE=cef scripts/build.sh
 #                               builds on CEF (vendor/cef, scripts/fetch-cef.sh), as before the switch
 #   CRA_ENGINE_TEST=1           a test app of its own (dk.kildahl.cra.engine, executable CraEngine,
-#                               build/engine/Cra.app) that never meets an installed Cra
+#                               build/engine/weft.app) that never meets an installed Cra
 # Dev builds are version 0.0.0-dev and stay unregistered with LaunchServices, so
 # opening Cra (or a cra:// link) always picks the installed release.
 set -euo pipefail
@@ -30,7 +30,7 @@ VERSION="${CRA_VERSION:-0.0.0-dev}"
 BUILD_NUMBER="${CRA_BUILD:-$(date +%Y%m%d%H%M)}"
 
 # The host CPU keeps the usual paths; the other one gets its own engine, SwiftPM folder and
-# app, so building it never replaces vendor/engine (worktrees share it) or build/Cra.app.
+# app, so building it never replaces vendor/engine (worktrees share it) or build/weft.app.
 # scripts/release.sh finds the app with the same rule.
 ARCH="${CRA_ARCH:-$(uname -m)}"
 case "$ARCH" in
@@ -40,11 +40,11 @@ case "$ARCH" in
 esac
 if [ "$ARCH" = "$(uname -m)" ]; then
   CEF_DIR=vendor/cef
-  FINAL_APP="$ROOT/build/Cra.app"
+  FINAL_APP="$ROOT/build/weft.app"
   SWIFT_ARGS=(-c "$CONFIG")
 else
   CEF_DIR="vendor/cef-$ARCH"
-  FINAL_APP="$ROOT/build/$ARCH/Cra.app"
+  FINAL_APP="$ROOT/build/$ARCH/weft.app"
   SWIFT_ARGS=(-c "$CONFIG" --arch "$ARCH" --scratch-path "$ROOT/build/swiftpm-$ARCH")
   export CRA_CEF_DIR="$ROOT/$CEF_DIR"  # read by Package.swift
 fi
@@ -64,7 +64,7 @@ if [ "$ENGINE" = chromium ]; then
   # Its own SwiftPM folder: Package.swift differs between the engines.
   SWIFT_ARGS=(-c "$CONFIG" --arch "$ARCH" --scratch-path "$ROOT/build/swiftpm-engine-$ARCH")
   if [ "${CRA_ENGINE_TEST:-}" = 1 ]; then
-    FINAL_APP="$ROOT/build/engine$([ "$ARCH" = "$(uname -m)" ] || echo "-$ARCH")/Cra.app"
+    FINAL_APP="$ROOT/build/engine$([ "$ARCH" = "$(uname -m)" ] || echo "-$ARCH")/weft.app"
     EXE=CraEngine
   fi
 else
@@ -80,10 +80,10 @@ SWIFT_ARGS+=("${SWIFT_SDK_ARGS[@]}")
 swift build "${SWIFT_ARGS[@]}"
 BIN="$(swift build "${SWIFT_ARGS[@]}" --show-bin-path)"
 
-# Stage the bundle, then sync it into place so the existing Cra.app directory
+# Stage the bundle, then sync it into place so the existing weft.app directory
 # keeps its identity (LaunchServices otherwise launches duplicate instances).
 STAGE="$(mktemp -d /tmp/cra-stage.XXXXXX)"
-APP="$STAGE/Cra.app"
+APP="$STAGE/weft.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 
 cp "$BIN/Cra" "$APP/Contents/MacOS/$EXE"
@@ -96,7 +96,7 @@ sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NUMBER/" resources/Info.
 # Only release builds (scripts/release.sh) check the update feed; a dev build would
 # otherwise replace itself with the latest release. Intel copies have their own feed,
 # since each update archive holds one CPU's app (scripts/appcast.sh).
-[ "$ARCH" = x86_64 ] && /usr/libexec/PlistBuddy -c "Set :SUFeedURL https://github.com/VictorKildahl/cra/releases/latest/download/appcast-intel.xml" "$APP/Contents/Info.plist"
+[ "$ARCH" = x86_64 ] && /usr/libexec/PlistBuddy -c "Set :SUFeedURL https://github.com/zrr1999/weft/releases/latest/download/appcast-intel.xml" "$APP/Contents/Info.plist"
 [ "${CRA_RELEASE:-}" = 1 ] || /usr/libexec/PlistBuddy -c "Delete :SUFeedURL" "$APP/Contents/Info.plist"
 # Google API key for Safe Browsing (docs/release.md); CraCEF hands it to Chromium.
 [ -n "${CRA_GOOGLE_API_KEY:-}" ] && /usr/libexec/PlistBuddy -c "Add :CraGoogleAPIKey string $CRA_GOOGLE_API_KEY" "$APP/Contents/Info.plist"
@@ -134,6 +134,9 @@ if [ "$ENGINE" = chromium ]; then
   for helper in "$APP/Contents/Frameworks/$FW_NAME.framework/Versions/"*/Helpers/*.app; do
     rm -f "$helper/Contents/Resources/Assets.car"
     /usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$helper/Contents/Info.plist" 2>/dev/null || true
+    case "$helper" in
+      *"Alerts).app") /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName weft" "$helper/Contents/Info.plist" ;;
+    esac
   done
 else
   FW_NAME="Chromium Embedded Framework"
@@ -161,7 +164,7 @@ rm -rf "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" "$APP
   if [ "$NAME_SUFFIX" = " (Alerts)" ]; then
     mkdir -p "$HELPER/Contents/Resources"
     cp "$ICON_OUT/AppIcon.icns" "$HELPER/Contents/Resources/AppIcon.icns"
-    /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Cra" -c "Add :CFBundleIconFile string AppIcon" \
+    /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName weft" -c "Add :CFBundleIconFile string AppIcon" \
       -c "Add :NSUserNotificationAlertStyle string alert" "$HELPER/Contents/Info.plist"
   fi
 done
@@ -207,9 +210,9 @@ fi
 
 # Every app in the bundle shows Cra's icon. macOS takes a bundle's icon from its asset catalog (CFBundleIconName)
 # before its .icns, and Chrome's alerts helpers carry Chromium's: the "Cra" notification prompt and every page's
-# notification showed Chromium's icon (0.1.44, a user's screenshot). Cra.app's own catalog is Cra's icon (#739).
+# notification showed Chromium's icon (0.1.44, a user's screenshot). weft.app's own catalog is Cra's icon (#739).
 [ "$(/usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$APP/Contents/Info.plist" 2>/dev/null)" = AppIcon ] &&
-  [ -s "$APP/Contents/Resources/Assets.car" ] || { echo "Cra.app lacks its AppIcon catalog (scripts/compile-app-icon.sh)" >&2; exit 1; }
+  [ -s "$APP/Contents/Resources/Assets.car" ] || { echo "weft.app lacks its AppIcon catalog (scripts/compile-app-icon.sh)" >&2; exit 1; }
 for plist in $(find "$APP" -path '*.app/Contents/Info.plist' | tr ' ' '\001'); do
   plist="$(tr '\001' ' ' <<<"$plist")"
   [ "$plist" = "$APP/Contents/Info.plist" ] && continue
@@ -302,7 +305,7 @@ if [ -n "${CRA_PROVISIONING_PROFILE:-}" ] && [ "$IDENTITY" != "-" ]; then
     fi
     $PB -c "Add :NSUbiquitousContainers dict" -c "Add :NSUbiquitousContainers:$CONTAINER dict" \
         -c "Add :NSUbiquitousContainers:$CONTAINER:NSUbiquitousContainerIsDocumentScopePublic bool true" \
-        -c "Add :NSUbiquitousContainers:$CONTAINER:NSUbiquitousContainerName string Cra" \
+        -c "Add :NSUbiquitousContainers:$CONTAINER:NSUbiquitousContainerName string weft" \
         -c "Add :NSUbiquitousContainers:$CONTAINER:NSUbiquitousContainerSupportedFolderLevels string Any" "$APP/Contents/Info.plist"
   else
     echo "Note: the provisioning profile grants no iCloud container; iCloud sync stays off" >&2
@@ -338,7 +341,7 @@ echo "Built $FINAL_APP"
 # Optional copy outside ~/Documents (an app that runs from Documents makes macOS ask
 # for folder access and blocks the main thread until answered).
 if [ -n "${CRA_INSTALL_DIR:-}" ]; then
-  INSTALL_APP="$CRA_INSTALL_DIR/Cra.app"
+  INSTALL_APP="$CRA_INSTALL_DIR/weft.app"
   mkdir -p "$CRA_INSTALL_DIR"
   rsync -a --delete "$FINAL_APP/" "$INSTALL_APP/"
   "$LSREGISTER" -u "$INSTALL_APP" >/dev/null 2>&1 || true

@@ -174,8 +174,8 @@ struct CustomBlocklistTests {
 
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/507")) func rowSaysWhatTheListBlocks() {
         #expect(CustomBlocklist.summary(domains: 48213, skippedRules: 0) == "48,213 domains")
-        #expect(CustomBlocklist.summary(domains: 1, skippedRules: 1) == "1 domain · 1 rule Cra can’t use")
-        #expect(CustomBlocklist.summary(domains: 12000, skippedRules: 3210) == "12,000 domains · 3,210 rules Cra can’t use")
+        #expect(CustomBlocklist.summary(domains: 1, skippedRules: 1) == "1 domain · 1 rule weft can’t use")
+        #expect(CustomBlocklist.summary(domains: 12000, skippedRules: 3210) == "12,000 domains · 3,210 rules weft can’t use")
     }
 
     /// Older settings files have no lists; the key is saved and read back, and it never goes in a usage report.

@@ -6,7 +6,7 @@ Notes for working on the code. How to send a change is in
 
 ## Build
 
-    scripts/build.sh          # fetches the engine on first run, builds build/Cra.app
+    scripts/build.sh          # fetches the engine on first run, builds build/weft.app
     scripts/build.sh debug    # debug build
     scripts/run.sh            # build if needed, then open; --rebuild [debug] forces a build
     scripts/dev.sh            # dev loop: debug CraDev.app, rebuilds + relaunches on save (~4 s)
@@ -124,8 +124,8 @@ the save panel.
     scripts/test.sh                  # everything below except the smoke test, in seconds
     scripts/test.sh core             # only Packages/CraCore
     scripts/test-folder-glyph.sh      # folder emblems: layer projection, colors and Retina resolution
-    Tests/smoke-launch.sh            # launches build/Cra.app three times, about 30 s
-    scripts/scenario.sh all          # user journeys in build/Cra.app, about 6 minutes
+    Tests/smoke-launch.sh            # launches build/weft.app three times, about 30 s
+    scripts/scenario.sh all          # user journeys in build/weft.app, about 6 minutes
     scripts/scenario.sh sleep-tabs   # one of them (Tests/Scenarios/<name>.scenario)
     scripts/coverage.py              # line coverage, and the changed-lines gate against origin/main
     scripts/coverage.py --base <ref> # the same against another base (CI passes the PR's)
@@ -310,7 +310,7 @@ script, so it cannot overwrite a framework still in use.
 Cra is single-instance and the installed copy receives every `cra://` URL, so test a
 build next to your daily Cra with its own data folder and a command file:
 
-    CRA_DATA_DIR=/tmp/cra-test CRA_COMMAND_FILE=/tmp/cra-test.cmd build/Cra.app/Contents/MacOS/Cra &
+    CRA_DATA_DIR=/tmp/cra-test CRA_COMMAND_FILE=/tmp/cra-test.cmd build/weft.app/Contents/MacOS/Cra &
     echo "cra://action/newTab" >> /tmp/cra-test.cmd
 
 Every line appended to `CRA_COMMAND_FILE` is handled like a `cra://` URL, including the

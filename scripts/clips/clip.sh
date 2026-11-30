@@ -5,7 +5,7 @@
 #   guard && rec reorder 6 && glide w:300 m:$((WX+113)),$((WY+676)),800 d m:...,1400 u; waitrec
 #
 # Then encode with cra-website's scripts/release-clip.sh (FPS=120 for these recordings).
-# CraClip is a renamed copy of /Applications/Cra.app (bundle id dk.kildahl.cra.clip) with its
+# CraClip is a renamed copy of /Applications/weft.app (bundle id dk.kildahl.cra.clip) with its
 # own CRA_DATA_DIR, so it never touches the real Cra; drive it with CRA_COMMAND_FILE lines
 # (`cmd`), plain keys (`key`), ⌘ shortcuts via cliclick, and the pointer via `glide`.
 # Everything here moves the real pointer and keyboard: only run it when Victor has handed
@@ -22,7 +22,7 @@ done
 
 APP="$CLIPS/CraClip.app"
 if [[ ! -d "$APP" ]]; then
-  ditto /Applications/Cra.app "$APP"
+  ditto /Applications/weft.app "$APP"
   (
     cd "$APP/Contents" && mv MacOS/Cra MacOS/CraClip
     /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable CraClip" -c "Set :CFBundleIdentifier dk.kildahl.cra.clip" -c "Set :CFBundleName CraClip" Info.plist

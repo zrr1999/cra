@@ -16,16 +16,16 @@ struct GeneralPane: View {
         SettingsCardPane {
             SettingsCard {
                 SettingsCardRow {
-                    Text("Automatically update Cra").font(.system(size: 13))
+                    Text("Automatically update weft").font(.system(size: 13))
                 } trailing: {
-                    Toggle("Automatically update Cra", isOn: $updater.automaticallyUpdates)
+                    Toggle("Automatically update weft", isOn: $updater.automaticallyUpdates)
                         .toggleStyle(.arcSwitch).labelsHidden()
                         .disabled(!updater.isAvailable).opacity(updater.isAvailable ? 1 : 0.5)
                 }
                 SettingsCardDivider()
                 SettingsCardRow {
                     Text("Warn before quitting").font(.system(size: 13))
-                        .help(store.settings.keepInMenuBar ? "⌘Q doesn’t quit Cra while it stays in the menu bar (Advanced)." : "⌘Q asks “Quit Cra?” first.")
+                        .help(store.settings.keepInMenuBar ? "⌘Q doesn’t quit weft while it stays in the menu bar (Advanced)." : "⌘Q asks “Quit weft?” first.")
                 } trailing: {
                     Toggle("Warn before quitting", isOn: $store.settings.warnBeforeQuitting)
                         .toggleStyle(.arcSwitch).labelsHidden()
@@ -52,8 +52,8 @@ struct GeneralPane: View {
             SettingsFeatureCard {
                 SettingsPlainRow("Default browser",
                                    detail: system.isDefaultBrowser
-                                       ? "Links you click in other apps open in Cra."
-                                       : "Links you click in other apps open in \(system.defaultBrowserName ?? "another browser"). Cra works best as your default browser.",
+                                       ? "Links you click in other apps open in weft."
+                                       : "Links you click in other apps open in \(system.defaultBrowserName ?? "another browser"). weft works best as your default browser.",
                                    trailing: {
                     if system.isDefaultBrowser {
                         Label("Default", systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)
@@ -66,17 +66,17 @@ struct GeneralPane: View {
                 })
                 SettingsCardDivider()
                 SettingsPlainRow("Dock",
-                                   detail: system.isInDock ? "Cra is in the Dock." : "Keep Cra in the Dock to open it with one click.",
+                                   detail: system.isInDock ? "weft is in the Dock." : "Keep weft in the Dock to open it with one click.",
                                    trailing: {
                     if system.isInDock {
                         Label("In the Dock", systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)
                     } else {
-                        Button("Add to Dock") { if !system.addToDock() { error = "Cra could not be added to the Dock." } }
+                        Button("Add to Dock") { if !system.addToDock() { error = "weft could not be added to the Dock." } }
                     }
                 })
                 SettingsCardDivider()
-                SettingsToggleRow("Open Cra at login",
-                                  detail: "Cra opens by itself when you log in to your Mac.",
+                SettingsToggleRow("Open weft at login",
+                                  detail: "weft opens by itself when you log in to your Mac.",
                                   isOn: Binding(get: { system.launchesAtLogin }, set: { error = system.setLaunchAtLogin($0) }))
             }
             if let error { SettingsFootnote(error).foregroundStyle(.red) }

@@ -69,8 +69,8 @@ struct UpdaterWindowView: View {
     }
 
     private var title: String {
-        if case .found(let r, _) = updater.phase { return "Cra \(r.version)" }
-        return "Cra"
+        if case .found(let r, _) = updater.phase { return "weft \(r.version)" }
+        return "weft"
     }
 
     private var subtitle: String {

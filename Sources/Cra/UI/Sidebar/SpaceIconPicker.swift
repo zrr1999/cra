@@ -204,7 +204,7 @@ struct SpaceImageTab: View {
                 failed = false
                 SpaceIconImage.choose(completion: onPick)
             }
-            Text(failed ? "That file isn't a picture Cra can read." : "Shown in full colour when the space is open, faded when it isn't.")
+            Text(failed ? "That file isn't a picture weft can read." : "Shown in full colour when the space is open, faded when it isn't.")
                 .font(.system(size: 11))
                 .foregroundStyle(failed ? Color.red : Color.secondary)
                 .multilineTextAlignment(.center)

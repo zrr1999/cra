@@ -18,9 +18,9 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Cra</string>
+	<string>weft</string>
 	<key>CFBundleDisplayName</key>
-	<string>Cra</string>
+	<string>weft</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -49,7 +49,7 @@
 	<!-- Software updates: Sparkle with Arc's settings (8-hour checks, background downloads).
 	     scripts/build.sh drops SUFeedURL outside release builds. -->
 	<key>SUFeedURL</key>
-	<string>https://github.com/VictorKildahl/cra/releases/latest/download/appcast.xml</string>
+	<string>https://github.com/zrr1999/weft/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>/ZvLn/gEyw0MSGRKJif47YTqQPI1WhxGYbF/nOBHu7E=</string>
 	<key>SUEnableAutomaticChecks</key>
@@ -73,7 +73,7 @@
 	<!-- macOS can keep another browser's folder from other apps (#757). Cra reads one only after
 	     the browser is picked in the import, and with this text macOS asks instead of blocking. -->
 	<key>NSAppDataUsageDescription</key>
-	<string>Cra reads the browser you picked to import from: its spaces, tabs, bookmarks, passwords and sign-ins, and the desktop apps its extensions talk to, like 1Password. Nothing leaves your Mac.</string>
+	<string>weft reads the browser you picked to import from: its spaces, tabs, bookmarks, passwords and sign-ins, and the desktop apps its extensions talk to, like 1Password. Nothing leaves your Mac.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>NSUserActivityTypeBrowsingWeb</string>
@@ -105,7 +105,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>CFBundleURLName</key>
-			<string>Cra Boost</string>
+			<string>weft Boost</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>cra-boost</string>
@@ -115,7 +115,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>CFBundleURLName</key>
-			<string>Cra Easel</string>
+			<string>weft Easel</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>cra-easel</string>
@@ -163,7 +163,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>dk.kildahl.cra.sidebar-item</string>
 			<key>UTTypeDescription</key>
-			<string>Cra sidebar item</string>
+			<string>weft sidebar item</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>

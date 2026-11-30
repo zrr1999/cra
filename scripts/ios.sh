@@ -18,7 +18,7 @@ cd "$(dirname "$0")/.."
 
 SIM_NAME="${CRA_IOS_SIM:-Cra iPhone 17}"
 DERIVED="build/ios"
-APP="$DERIVED/Build/Products/Debug-iphonesimulator/Cra.app"
+APP="$DERIVED/Build/Products/Debug-iphonesimulator/weft.app"
 BUNDLE_ID="dk.kildahl.cra"
 
 device() {

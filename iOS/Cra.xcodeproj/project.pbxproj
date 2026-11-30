@@ -57,7 +57,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		C0A000000000000000000011 /* Cra.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cra.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0A000000000000000000011 /* weft.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = weft.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0A000000000000000000021 /* CraUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CraUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0A000000000000000000005 /* Support */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Support; sourceTree = "<group>"; };
 		C0A000000000000000000050 /* domains.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = domains.txt; path = ../resources/blocklist/domains.txt; sourceTree = "<group>"; };
@@ -151,7 +151,7 @@
 		C0A000000000000000000006 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				C0A000000000000000000011 /* Cra.app */,
+				C0A000000000000000000011 /* weft.app */,
 				C0A000000000000000000021 /* CraUITests.xctest */,
 				C0A0000000000000000000A0 /* CraWidgets.appex */,
 				C0A0000000000000000000B0 /* CraShare.appex */,
@@ -185,7 +185,7 @@
 				C0A000000000000000000031 /* CraCore */,
 			);
 			productName = Cra;
-			productReference = C0A000000000000000000011 /* Cra.app */;
+			productReference = C0A000000000000000000011 /* weft.app */;
 			productType = "com.apple.product-type.application";
 		};
 		C0A000000000000000000020 /* CraUITests */ = {
@@ -454,7 +454,8 @@
 				);
 				MARKETING_VERSION = 0.1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = dk.kildahl.cra;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = Cra;
+				PRODUCT_NAME = weft;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -480,7 +481,8 @@
 				);
 				MARKETING_VERSION = 0.1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = dk.kildahl.cra;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = Cra;
+				PRODUCT_NAME = weft;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;

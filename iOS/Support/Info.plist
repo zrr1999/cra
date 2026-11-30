@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Cra</string>
+	<string>weft</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -60,13 +60,13 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Cra opens the camera when a page asks you to take a photo or video, such as for an upload.</string>
+	<string>weft opens the camera when a page asks you to take a photo or video, such as for an upload.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Cra listens when you search by voice.</string>
+	<string>weft listens when you search by voice.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Cra saves the pictures you choose to save from a page to your photos.</string>
+	<string>weft saves the pictures you choose to save from a page to your photos.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Cra turns what you say into a search, on this device.</string>
+	<string>weft turns what you say into a search, on this device.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

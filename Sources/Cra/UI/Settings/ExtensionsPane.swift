@@ -46,7 +46,7 @@ struct ExtensionsPane: View {
             .padding(.top, 7.5)
             if let error { SettingsFootnote(error).foregroundStyle(.red) }
             SettingsFootnote(store.settings.chromeEngine
-                             ? (extensions.needsRestart ? "Restart Cra to apply the change." : "Extensions load when Cra starts.")
+                             ? (extensions.needsRestart ? "Restart weft to apply the change." : "Extensions load when weft starts.")
                              : "Extensions need the Chrome engine (Advanced tab).")
             // Live Folder plugins have no Arc tab either: they sit under the extensions.
             PluginsPane().settingsNested().padding(.top, 20)
@@ -156,8 +156,8 @@ struct ExtensionsPane: View {
     private func confirmShare(_ e: ExtensionStore.Entry) {
         guard let window = AppDialog.parentWindow else { return }
         AppDialog(title: "Share “\(e.name)” with every profile?",
-                  message: "Cra installs it from the Chrome Web Store in each of your profiles, and in profiles you make later. "
-                    + "Each profile keeps its own settings for it.\n\nChrome’s extension manager then shows it as managed by Cra: "
+                  message: "weft installs it from the Chrome Web Store in each of your profiles, and in profiles you make later. "
+                    + "Each profile keeps its own settings for it.\n\nChrome’s extension manager then marks it as managed: "
                     + "choose its profiles or remove it here, in Settings.",
                   actions: [DialogAction("Share"), .cancel]).present(over: window) { response in
             if response == .alertFirstButtonReturn { extensions.share(e) }

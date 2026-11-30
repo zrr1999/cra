@@ -92,7 +92,7 @@ enum EaselShare {
         dialog.present(over: window) { response in
             guard response == .alertFirstButtonReturn else { return }
             guard let added = add(received) else {
-                AppDialog(title: "Cra Couldn’t Add This Easel", message: "Nothing on it could be read.").present(over: window) { _ in }
+                AppDialog(title: "weft Couldn’t Add This Easel", message: "Nothing on it could be read.").present(over: window) { _ in }
                 return
             }
             let controller = app.mainWindows.first { $0.window === window } ?? app.main

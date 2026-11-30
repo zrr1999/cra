@@ -783,7 +783,7 @@ final class BlockingTests: BrowserTestCase {
         XCTAssertTrue(app.buttons["setting-block-lists"].waitForExistence(timeout: 5))
         app.buttons["setting-block-lists"].tap()
         XCTAssertTrue(app.staticTexts["Cra test list 570"].waitForExistence(timeout: 30), "the list was fetched")
-        let summary = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "2 rules · 1 rule Cra can’t use · ")).firstMatch
+        let summary = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "2 rules · 1 rule weft can’t use · ")).firstMatch
         XCTAssertTrue(summary.waitForExistence(timeout: 10), "the row says what the list applies")
         keep("added-list-full-rules")
         app.buttons["Done"].tap()
@@ -880,7 +880,7 @@ final class BlockingTests: BrowserTestCase {
         let row = app.descendants(matching: .any)["block-list-row"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["lists.invalid"].exists)
-        XCTAssertTrue(app.staticTexts["Couldn’t reach the list. Cra tries again later."].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["Couldn’t reach the list. weft tries again later."].waitForExistence(timeout: 30))
         sleep(1)
         keep("block-lists")
 
@@ -1439,7 +1439,7 @@ final class ReadingTests: BrowserTestCase {
         XCTAssertTrue(overview.waitForExistence(timeout: 10))
         // The canned model answers with the article's own opening lines: its heading, then its sentences.
         XCTAssertEqual(overview.label, "About Pizza.")
-        XCTAssertTrue(app.staticTexts["Summarized for you by Cra"].exists)
+        XCTAssertTrue(app.staticTexts["Summarized for you by weft"].exists)
         XCTAssertTrue(app.staticTexts["Point 1"].exists)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Pizza is a dish of Italian origin'")).firstMatch.exists)
         // Copy and Share once it is written.
@@ -1836,7 +1836,7 @@ final class SpacesTests: BrowserTestCase {
         XCTAssertTrue(setUp.waitForExistence(timeout: 5))
         setUp.tap()
         XCTAssertTrue(app.staticTexts["share-guide-title"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["share-guide-title"].label, "Save to Cra from any app")
+        XCTAssertEqual(app.staticTexts["share-guide-title"].label, "Save to weft from any app")
         let share = app.buttons["share-guide-show"]
         XCTAssertTrue(share.exists)
         share.tap()
@@ -2070,7 +2070,7 @@ final class SpacesTests: BrowserTestCase {
         keep("sync-card")
         card.tap()
         XCTAssertTrue(app.staticTexts["sync-title"].waitForExistence(timeout: 10))
-        XCTAssertEqual(app.staticTexts["sync-title"].label, "Sync with Cra for Mac")
+        XCTAssertEqual(app.staticTexts["sync-title"].label, "Sync with weft for Mac")
         sleep(1)
         keep("sync-intro")
         app.buttons["sync-have-mac"].tap()
@@ -2082,7 +2082,7 @@ final class SpacesTests: BrowserTestCase {
         XCTAssertFalse(steps.contains("General"), steps)
         app.buttons["sync-go-back"].tap()
         app.buttons["sync-no-mac"].tap()
-        XCTAssertTrue(app.staticTexts["Get Cra on your computer first"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Get weft on your computer first"].waitForExistence(timeout: 3))
         keep("sync-no-mac")
         app.buttons["spaces-close"].tap()
         // Closed, the card stays away.
@@ -2859,7 +2859,7 @@ final class WidgetGuideTests: BrowserTestCase {
         row.tap()
         let title = app.staticTexts["widget-guide-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertEqual(title.label, "Bring Cra to your home screen")
+        XCTAssertEqual(title.label, "Bring weft to your home screen")
         sleep(1)
         keep("widget-guide-1")
         app.buttons["widget-guide-next"].tap()

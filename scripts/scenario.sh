@@ -29,6 +29,7 @@
 #   wait <s>                    let the app work
 #   pace <s>                    pause after each command (default 0.2)
 #   repeat <n> <cra://…${i}…>   the command n times, ${i} = 1…n
+#   cases <values>              run once per value with its own profile, replacing @case@ in seeds and steps
 #   budget rss=<MB> maxstall=<ms> stalls50=<n> launchstall=<ms> perfcpu=<% of a core>
 #     stalls16=<n> (dropped frames: stalls over 16 ms; no budget unless a scenario sets one)
 #     (stalls count from the first command; start-up has its own launchstall budget)
@@ -227,6 +228,20 @@ fi
 NAME="${1:?usage: scripts/scenario.sh <name>|all|web-features|snapshots}"
 FILE="Tests/Scenarios/$NAME.scenario"
 [ -f "$FILE" ] || { echo "No scenario $FILE"; exit 2; }
+case_values=$(sed -n 's/^cases //p' "$FILE")
+if [ -n "$case_values" ]; then
+  read -ra values <<< "$case_values"
+  for value in "${values[@]}"; do
+    [[ "$value" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo "Invalid scenario case: $value" >&2; exit 2; }
+  done
+  if [ "$#" -eq 1 ]; then
+    status=0
+    for value in "${values[@]}"; do "$0" "$NAME" "$value" || status=1; done
+    exit "$status"
+  fi
+  [[ " $case_values " == *" $2 "* ]] || { echo "Unknown case for $NAME: $2" >&2; exit 2; }
+  NAME="$NAME-$2"
+fi
 # The app's executable: Cra, or CraEngine for a build on Chrome's own framework (CRA_ENGINE=chromium).
 EXE="$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist" 2>/dev/null || echo Cra)"
 [ -x "$EXE" ] || { echo "No Cra at $APP (scripts/build.sh; budgets are a release build's)"; exit 2; }
@@ -236,6 +251,10 @@ fi
 
 OUT="$ROOT/build/scenarios/$NAME${CRA_FLAGS:+-${CRA_FLAGS//[^a-z]/}}"
 rm -rf "$OUT" && mkdir -p "$OUT"
+if [ -n "$case_values" ]; then
+  sed -e '/^cases /d' -e "s/@case@/$2/g" "$FILE" > "$OUT/input.scenario" || exit 2
+  FILE="$OUT/input.scenario"
+fi
 # replace-app replaces the app it runs, so that is a copy of the build.
 if grep -q '^replace-app' "$FILE"; then
   mkdir -p "$OUT/app" && cp -c -R "$APP" "$OUT/app/Cra.app" || { echo "No copy of $APP"; exit 2; }

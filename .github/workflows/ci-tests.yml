@@ -35,7 +35,7 @@ jobs:
       # flags and compiler itself, so a copy that doesn't match is rebuilt, never used.
       - name: Compiler version
         id: swift
-        run: echo "hash=$(xcrun swiftc --version 2>&1 | shasum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+        run: echo "hash=$(xcrun swiftc --version 2>&1 | shasum -a 256 | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Restore CraCore for the harnesses
         id: cracore

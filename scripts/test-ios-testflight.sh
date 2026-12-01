@@ -16,6 +16,7 @@ printf '#!/bin/bash\nexit 0\n' > "$repo/scripts/ios-sdk-check.sh"
 printf '#!/bin/bash\nexit 0\n' > "$repo/scripts/check-weak-imports.sh"
 chmod +x "$repo/scripts/ios-sdk-check.sh" "$repo/scripts/check-weak-imports.sh"
 git -C "$repo" init -q
+git -C "$repo" config commit.gpgSign false
 git -C "$repo" -c user.name=t -c user.email=t@t commit -q --allow-empty -m one
 
 # xcodebuild: an archive always succeeds; an export does what FAKE_EXPORT says, as Apple's tools print it.

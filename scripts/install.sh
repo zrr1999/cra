@@ -11,16 +11,16 @@ fail() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 # Everything runs from main so a partially downloaded script never executes.
 main() {
-  [ "$(uname -s)" = Darwin ] || fail "weft runs on macOS only."
+  [[ "$(uname -s)" = Darwin ]] || fail "weft runs on macOS only."
   # hw.optional.arm64 is 1 on Apple silicon even when this shell runs under Rosetta.
-  [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] || fail "weft requires a Mac with Apple silicon."
+  [[ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]] || fail "weft requires a Mac with Apple silicon."
   local url="${CRA_DOWNLOAD_URL:-https://github.com/zrr1999/weft/releases/latest/download/weft.zip}"
   local dir="${CRA_INSTALL_DIR:-}"
 
-  [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || fail "weft needs macOS 14 Sonoma or later."
+  [[ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ]] || fail "weft needs macOS 14 Sonoma or later."
 
-  if [ -z "$dir" ]; then
-    if [ -w /Applications ]; then dir=/Applications; else dir="$HOME/Applications"; fi
+  if [[ -z "$dir" ]]; then
+    if [[ -w /Applications ]]; then dir=/Applications; else dir="$HOME/Applications"; fi
   fi
   mkdir -p "$dir"
 
@@ -30,9 +30,9 @@ main() {
   say "Downloading weft…"
   curl -fL --progress-bar -o "$TMP/weft.zip" "$url" || fail "The download failed. Check your connection and run the command again."
   ditto -x -k "$TMP/weft.zip" "$TMP" || fail "The download was damaged. Run the command again."
-  [ -d "$TMP/weft.app" ] || fail "The download did not contain weft.app."
+  [[ -d "$TMP/weft.app" ]] || fail "The download did not contain weft.app."
 
-  [ "$(lipo -archs "$TMP/weft.app/Contents/MacOS/Cra")" = arm64 ] || fail "The download is not an arm64 weft build."
+  [[ "$(lipo -archs "$TMP/weft.app/Contents/MacOS/Cra")" = arm64 ]] || fail "The download is not an arm64 weft build."
 
   if pgrep -xq Cra; then
     say "Quitting weft to update it…"
@@ -46,7 +46,7 @@ main() {
   xattr -dr com.apple.quarantine "$dir/weft.app" 2>/dev/null || true
 
   say "weft is installed in $dir. Run this command again any time to update."
-  [ -n "${CRA_NO_OPEN:-}" ] || open "$dir/weft.app"
+  [[ -n "${CRA_NO_OPEN:-}" ]] || open "$dir/weft.app"
 }
 
 main "$@"

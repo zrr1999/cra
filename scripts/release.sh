@@ -17,12 +17,12 @@ IDENTITY="${CRA_SIGN_IDENTITY:--}"
 # A release ships an engine with every security fix Chrome stable has shipped: Chromium fixes security bugs only in
 # its newest builds. CRA_ALLOW_OLD_ENGINE=1 ships the pinned one anyway (an urgent fix while the new engine
 # is still building); say so in the release notes. CRA_ENGINE=cef releases on CEF, with CEF's check.
-if [ "${CRA_ENGINE:-chromium}" = cef ]; then
-  if [ "${CRA_ALLOW_OLD_CEF:-}" != 1 ]; then
+if [[ "${CRA_ENGINE:-chromium}" = cef ]]; then
+  if [[ "${CRA_ALLOW_OLD_CEF:-}" != 1 ]]; then
     scripts/check-cef-update.sh --check ||
       { echo "Release stopped: CEF is behind (CRA_ALLOW_OLD_CEF=1 to ship it anyway)" >&2; exit 1; }
   fi
-elif [ "${CRA_ALLOW_OLD_ENGINE:-}" != 1 ]; then
+elif [[ "${CRA_ALLOW_OLD_ENGINE:-}" != 1 ]]; then
   scripts/check-engine-update.sh --check ||
     { echo "Release stopped: the engine lacks Chrome stable's security fixes (CRA_ALLOW_OLD_ENGINE=1 to ship it anyway)" >&2; exit 1; }
 fi
@@ -37,14 +37,15 @@ trap 'rm -rf "$STABLE_DIR"' EXIT
 # Apple submission id are in <dir> (scripts/keep-pending.sh wrote them when a run stopped while
 # Apple was still checking) is not built again: its notarization is picked up where it was.
 RESUME="${CRA_RESUME:-}"
-[ -n "$RESUME" ] || rm -rf build/dist
+[[ -n "$RESUME" ]] || rm -rf build/dist
 mkdir -p build/dist
 APP="build/weft.app"
-if [ -n "$RESUME" ] && [ -f "$RESUME/arm64/weft.app.zip" ] && ls "$RESUME/arm64"/*.dmg.submission >/dev/null 2>&1; then
-  echo "Resuming arm64 from $RESUME/arm64 (submission $(cat "$RESUME/arm64"/*.dmg.submission))"
+pending="$RESUME/arm64"
+if [[ -n "$RESUME" && -f "$pending/weft.app.zip" && -f "$pending/weft.dmg" && -s "$pending/weft.dmg.submission" ]]; then
+  echo "Resuming from $pending (submission $(cat "$pending/weft.dmg.submission"))"
   rm -rf "$APP" && mkdir -p "$(dirname "$APP")"
-  ditto -x -k "$RESUME/arm64/weft.app.zip" "$(dirname "$APP")"
-  cp "$RESUME/arm64"/*.dmg "$RESUME/arm64"/*.dmg.submission build/dist/
+  ditto -x -k "$pending/weft.app.zip" "$(dirname "$APP")"
+  cp "$pending/weft.dmg" "$pending/weft.dmg.submission" build/dist/
   scripts/fetch-sparkle.sh   # build.sh fetches it; the appcast below signs with it
   scripts/check-app-arch.sh "$APP"
 else
@@ -61,26 +62,26 @@ fi
 # screen, one at a time, on the same copy. Two broke on main unseen when a PR gave a fixture its icons (22 Nov
 # 2026): nothing ran them. CRA_SKIP_SNAPSHOTS="<why>" releases without them.
 WEB_FEATURES_PID=""
-if [ -z "${CRA_SKIP_WEB_FEATURES:-}" ] || [ -z "${CRA_SKIP_SNAPSHOTS:-}" ]; then
+if [[ -z "${CRA_SKIP_WEB_FEATURES:-}" ]] || [[ -z "${CRA_SKIP_SNAPSHOTS:-}" ]]; then
   rm -rf build/web-features && mkdir -p build/web-features
   ditto "$APP" build/web-features/weft.app
   (
     # Each writes 0 or 1 (set -e would end the subshell on the first failure, before the snapshots ran).
-    if [ -z "${CRA_SKIP_WEB_FEATURES:-}" ]; then
+    if [[ -z "${CRA_SKIP_WEB_FEATURES:-}" ]]; then
       if CRA_APP="$PWD/build/web-features/weft.app" CRA_BUDGETS=report scripts/scenario.sh web-features \
         > build/web-features/run.log 2>&1; then echo 0; else echo 1; fi > build/web-features/web-features.status
     fi
-    if [ -z "${CRA_SKIP_SNAPSHOTS:-}" ]; then
+    if [[ -z "${CRA_SKIP_SNAPSHOTS:-}" ]]; then
       if CRA_APP="$PWD/build/web-features/weft.app" scripts/scenario.sh snapshots \
         > build/web-features/snapshots.log 2>&1; then echo 0; else echo 1; fi > build/web-features/snapshots.status
     fi
   ) &
   WEB_FEATURES_PID=$!
 fi
-[ -z "${CRA_SKIP_WEB_FEATURES:-}" ] || echo "web features skipped: $CRA_SKIP_WEB_FEATURES" | tee "build/dist/web-features-arm64.txt"
-[ -z "${CRA_SKIP_SNAPSHOTS:-}" ] || echo "snapshots skipped: $CRA_SKIP_SNAPSHOTS" | tee "build/dist/snapshots-arm64.txt"
+[[ -z "${CRA_SKIP_WEB_FEATURES:-}" ]] || echo "web features skipped: $CRA_SKIP_WEB_FEATURES" | tee "build/dist/web-features-arm64.txt"
+[[ -z "${CRA_SKIP_SNAPSHOTS:-}" ]] || echo "snapshots skipped: $CRA_SKIP_SNAPSHOTS" | tee "build/dist/snapshots-arm64.txt"
 
-if [ "$IDENTITY" != "-" ]; then
+if [[ "$IDENTITY" != "-" ]]; then
   # Two submissions (notarize-dist.sh): the DMG as packaged, whose ticket goes on the app, then the DMG
   # packed again with that stapled app. An install from the DMG then carries its ticket offline (GitHub #720).
   scripts/notarize-dist.sh "$APP" "build/dist/weft.dmg"
@@ -89,7 +90,7 @@ if [ "$IDENTITY" != "-" ]; then
   hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "build/dist/weft.dmg" > /dev/null
   if xcrun stapler validate -q "$MNT/weft.app"; then IN_DMG=stapled; else IN_DMG=missing; fi
   hdiutil detach -quiet "$MNT" || true
-  [ "$IN_DMG" = stapled ] || { echo "Release stopped: weft.app in weft.dmg has no notarization ticket" >&2; exit 1; }
+  [[ "$IN_DMG" = stapled ]] || { echo "Release stopped: weft.app in weft.dmg has no notarization ticket" >&2; exit 1; }
   xcrun stapler validate -q "build/dist/weft.dmg" ||
     { echo "Release stopped: weft.dmg has no notarization ticket" >&2; exit 1; }
   # Zip the stapled app: Sparkle updates and scripts/install.sh carry the ticket offline.
@@ -100,27 +101,27 @@ if [ "$IDENTITY" != "-" ]; then
 else
   echo "Ad-hoc build: not notarized. Set CRA_SIGN_IDENTITY and notary credentials for a distributable build." >&2
 fi
-if [ -n "$WEB_FEATURES_PID" ]; then
+if [[ -n "$WEB_FEATURES_PID" ]]; then
   echo "Waiting for the web features and snapshots on arm64 (build/web-features/run.log, snapshots.log)"
   wait "$WEB_FEATURES_PID" || true
   # Never left registered next to the installed Cra.
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
     -u build/web-features/weft.app 2>/dev/null || true
   rm -rf build/web-features/weft.app
-  if [ -z "${CRA_SKIP_WEB_FEATURES:-}" ]; then
+  if [[ -z "${CRA_SKIP_WEB_FEATURES:-}" ]]; then
     cp build/scenarios/web-features.txt "build/dist/web-features-arm64.txt"
     cat "build/dist/web-features-arm64.txt"
-    if [ "$(cat build/web-features/web-features.status 2>/dev/null)" != 0 ]; then
+    if [[ "$(cat build/web-features/web-features.status 2>/dev/null)" != 0 ]]; then
       tail -40 build/web-features/run.log >&2
       echo "Release stopped: a web feature is broken on this build (docs/web-features.md)." >&2
       echo "Fix it, or CRA_SKIP_WEB_FEATURES=\"<why>\" to release anyway and say so in the notes." >&2
       exit 1
     fi
   fi
-  if [ -z "${CRA_SKIP_SNAPSHOTS:-}" ]; then
+  if [[ -z "${CRA_SKIP_SNAPSHOTS:-}" ]]; then
     cp build/scenarios/snapshots.txt "build/dist/snapshots-arm64.txt" 2>/dev/null || true
     cat build/web-features/snapshots.log
-    if [ "$(cat build/web-features/snapshots.status 2>/dev/null)" != 0 ]; then
+    if [[ "$(cat build/web-features/snapshots.status 2>/dev/null)" != 0 ]]; then
       echo "Release stopped: a snapshot differs from Tests/Snapshots on this build (build/scenarios/<name>/snapshots/*.diff.png)." >&2
       echo "Fix it, re-record an intended change (CRA_SNAPSHOT_RECORD=1 scripts/scenario.sh <name>, on a Retina screen)," >&2
       echo "or CRA_SKIP_SNAPSHOTS=\"<why>\" to release anyway and say so in the notes." >&2
@@ -129,7 +130,7 @@ if [ -n "$WEB_FEATURES_PID" ]; then
   fi
 fi
 export CRA_STABLE_FEED="$STABLE_DIR/appcast.xml"
-if [ "$CRA_STABLE_VERSION" != "$CRA_VERSION" ]; then
+if [[ "$CRA_STABLE_VERSION" != "$CRA_VERSION" ]]; then
   curl -fsSL -o "$CRA_STABLE_FEED" \
     "https://github.com/zrr1999/weft/releases/download/v$CRA_STABLE_VERSION/appcast.xml"
 else

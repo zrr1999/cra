@@ -27,9 +27,16 @@ elif [[ "${CRA_ALLOW_OLD_ENGINE:-}" != 1 ]]; then
     { echo "Release stopped: the engine lacks Chrome stable's security fixes (CRA_ALLOW_OLD_ENGINE=1 to ship it anyway)" >&2; exit 1; }
 fi
 
-# The Stable channel's release (GitHub #476, docs/release.md "Channels"): scripts/promote.sh sets it. Its own
-# appcast holds its signed item, which goes into this release's feeds next to the new one.
-export CRA_STABLE_VERSION="${CRA_STABLE_VERSION:-$(tr -d '[:space:]' < scripts/stable-version)}"
+# Until a promotion pins Stable, keep the fork's first published app release.
+# Engine prereleases and tags inherited from Cra have no weft app to install.
+repo=zrr1999/weft
+CRA_STABLE_VERSION="${CRA_STABLE_VERSION:-$(tr -d '[:space:]' < scripts/stable-version)}"
+if [[ -z "$CRA_STABLE_VERSION" ]]; then
+  first_tag=$(gh release list --repo "$repo" --exclude-drafts --exclude-pre-releases --order asc \
+    --limit 1 --json tagName --jq '.[0].tagName // ""')
+  CRA_STABLE_VERSION="${first_tag#v}"
+fi
+export CRA_STABLE_VERSION="${CRA_STABLE_VERSION:-$CRA_VERSION}"
 STABLE_DIR="$(mktemp -d /tmp/cra-stable.XXXXXX)"
 trap 'rm -rf "$STABLE_DIR"' EXIT
 
@@ -132,7 +139,7 @@ fi
 export CRA_STABLE_FEED="$STABLE_DIR/appcast.xml"
 if [[ "$CRA_STABLE_VERSION" != "$CRA_VERSION" ]]; then
   curl -fsSL -o "$CRA_STABLE_FEED" \
-    "https://github.com/zrr1999/weft/releases/download/v$CRA_STABLE_VERSION/appcast.xml"
+    "https://github.com/$repo/releases/download/v$CRA_STABLE_VERSION/appcast.xml"
 else
   unset CRA_STABLE_FEED  # this release is Stable itself
 fi

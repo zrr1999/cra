@@ -51,15 +51,14 @@ same release and checks the architecture before replacing an installation.
 Run the manual checks in [release-checklist.md](release-checklist.md) for every area the
 release touched first.
 
-The first weft release supplies both update channels. Its tag must match
-`scripts/stable-version`, initially `0.1.0`. If the first tag will be different,
-set the pin to that version in the commit you tag. Later releases carry the pinned
-Stable item forward until `scripts/promote.sh` selects another version.
+Pick an unused version tag for the fork. The first published weft app supplies
+both update channels. Until `scripts/promote.sh` pins a version in `scripts/stable-version`,
+release builds use the GitHub CLI to find that first published app and carry its signed Stable item forward.
 
 ```sh
 # 1. Tag and push first. The Release workflow builds, signs, notarizes, packages and publishes.
-git tag v0.1.0
-git push origin v0.1.0
+git tag "v${CRA_VERSION:?set CRA_VERSION to the new version}"
+git push origin "v$CRA_VERSION"
 # 2. While it runs, prepare release notes and any UI clips for weft.
 # 3. Verify the published assets and checksums on the fork's Releases page.
 ```
@@ -313,9 +312,9 @@ are the controls. Details and Arc's original are in `docs/arc-reverse-engineerin
 
 ### Channels: New and Stable
 
-Since GitHub #476 (17 Nov 2026) a release reaches New the day it ships and Stable once Victor promotes it, so a
-release that breaks something can be left behind. Settings ▸ Advanced ▸ "Update channel" picks one per Mac (user
-default `updateChannel`, CraCore `UpdateChannel`); a Mac starts on New. Stable is `scripts/stable-version`.
+The New channel follows each published release. Stable holds the first weft release until
+a maintainer selects another with `scripts/promote.sh`. Settings ▸ Advanced ▸ "Update channel"
+stores the choice per Mac (`updateChannel`, CraCore `UpdateChannel`), initially New.
 
 - **Feeds.** Every release carries `appcast.xml` (what every Cra reads, and New: the newest release, then
   the Stable one) and `appcast-stable.xml` (Stable alone). `scripts/appcast-feeds.py` writes

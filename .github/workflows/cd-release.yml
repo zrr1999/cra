@@ -1,6 +1,6 @@
 name: CD - Release
 
-# Cut a release by pushing a tag: git tag v0.1.0 && git push origin v0.1.0
+# Publish by pushing a new v-prefixed version tag.
 # Signing and notarization run when the secrets below exist; otherwise the
 # job publishes an ad-hoc build with install steps from release-notes-unsigned.md.
 #
@@ -29,7 +29,6 @@ on:
       version:
         description: Version to build (without the v)
         required: true
-        default: 0.1.0
 
 permissions:
   contents: read
@@ -118,6 +117,7 @@ jobs:
 
       - name: Build, sign, notarize, package
         env:
+          GH_TOKEN: ${{ github.token }}
           CRA_RESUME: ${{ steps.pending.outcome == 'success' && 'build/pending' || '' }}
           CRA_SIGN_IDENTITY: ${{ steps.cert.outputs.signed == 'true' && secrets.MACOS_SIGN_IDENTITY || '' }}
           APPLE_ID: ${{ secrets.APPLE_ID }}

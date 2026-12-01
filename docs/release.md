@@ -34,7 +34,9 @@ Everything is scripted; the only manual part is obtaining the certificate once.
    | `MACOS_PROVISIONING_PROFILE` | optional, for passkeys (see [Passkeys](#passkeys)) |
    | `CRA_GOOGLE_API_KEY` | optional, for Safe Browsing (see [Safe Browsing](#safe-browsing)) |
 
-Set `SPARKLE_PRIVATE_KEY` to sign the update archive. The Apple signing credentials
+Before the fork's first release, set `SUPublicEDKey` in `resources/Info.plist` to the
+fork's Sparkle public key and configure the matching `SPARKLE_PRIVATE_KEY` secret.
+The Apple signing credentials
 enable notarization. With ad-hoc signing, the release includes the manual installation
 steps in [.github/release-notes-unsigned.md](../.github/release-notes-unsigned.md).
 
@@ -48,6 +50,11 @@ same release and checks the architecture before replacing an installation.
 
 Run the manual checks in [release-checklist.md](release-checklist.md) for every area the
 release touched first.
+
+The first weft release supplies both update channels. Its tag must match
+`scripts/stable-version`, initially `0.1.0`. If the first tag will be different,
+set the pin to that version in the commit you tag. Later releases carry the pinned
+Stable item forward until `scripts/promote.sh` selects another version.
 
 ```sh
 # 1. Tag and push first. The Release workflow builds, signs, notarizes, packages and publishes.
@@ -288,9 +295,9 @@ are the controls. Details and Arc's original are in `docs/arc-reverse-engineerin
 ("Software updates").
 
 - **Signing key.** Updates are accepted only when `weft.zip` carries an EdDSA signature
-  matching `SUPublicEDKey` in `resources/Info.plist`. The private key is in the login
-  keychain of the Mac that made it (`vendor/sparkle/bin/generate_keys --account cra`,
-  made 26 Oct 2026) and in the `SPARKLE_PRIVATE_KEY` secret. Back it up
+  matching `SUPublicEDKey` in `resources/Info.plist`. Generate the pair in the signing
+  Mac's login keychain with `vendor/sparkle/bin/generate_keys --account cra` and
+  configure the private key in the `SPARKLE_PRIVATE_KEY` secret. Back it up
   (`generate_keys --account cra -x <file>`): without it, installed copies can never be
   updated again.
 - **Appcast.** `scripts/release.sh` ends with `scripts/appcast.sh`, which signs the final

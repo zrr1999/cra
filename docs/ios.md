@@ -37,7 +37,7 @@ The bundle identifier is `dk.kildahl.cra`, the Mac app's, so both can use the iC
     scripts/ios.sh open                      # show the Simulator window
     swift test --package-path Packages/CraCore --filter Mobile   # the decisions, on the Mac
 
-The simulator boots without a window. `CRA_IOS_SIM` picks the device ("Cra iPhone 17" by
+The simulator builds for arm64 on Apple silicon and boots without a window. `CRA_IOS_SIM` picks the device ("Cra iPhone 17" by
 default, created when missing). Xcode only builds for iOS when the iOS platform matching its
 SDK is installed: `xcodebuild -downloadPlatform iOS`.
 

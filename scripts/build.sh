@@ -62,6 +62,7 @@ BIN="$(swift build "${SWIFT_ARGS[@]}" --show-bin-path)"
 # Stage the bundle, then sync it into place so the existing weft.app directory
 # keeps its identity (LaunchServices otherwise launches duplicate instances).
 STAGE="$(mktemp -d /tmp/cra-stage.XXXXXX)"
+trap 'rm -rf "$STAGE"' EXIT
 APP="$STAGE/weft.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 
@@ -120,7 +121,8 @@ else
   cp -R "$ROOT/$CEF_DIR/Release/$FW_NAME.framework" "$APP/Contents/Frameworks/"
 fi
 # Sparkle's XPC services are only for sandboxed apps; Cra uses Autoupdate and Updater.app.
-ditto "$ROOT/vendor/sparkle/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+# APFS clones keep both slices, so copy the files when thinning the framework.
+ditto --noclone --arch arm64 "$ROOT/vendor/sparkle/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 rm -rf "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" "$APP/Contents/Frameworks/Sparkle.framework/XPCServices"
 
 # CEF needs one helper app per process type (see cef_variables.cmake,
@@ -152,14 +154,7 @@ mkdir -p "$DOCK_TILE/Contents/MacOS"
 cp "$BIN/libCraDockTile.dylib" "$DOCK_TILE/Contents/MacOS/CraDockTile"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NUMBER/" resources/DockTile-Info.plist > "$DOCK_TILE/Contents/Info.plist"
 
-# Every executable must run on the CPU this build is for (Sparkle ships universal).
-for exe in "$APP/Contents/MacOS/$EXE" "$APP/Contents/MacOS/CraPluginHost" "$APP"/Contents/Frameworks/*.app/Contents/MacOS/* \
-           "$DOCK_TILE/Contents/MacOS/CraDockTile" \
-           "$APP/Contents/Frameworks/$FW_NAME.framework/$FW_NAME" \
-           "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle"; do
-  [ -e "$exe" ] || continue
-  lipo "$exe" -verify_arch arm64 || { echo "$exe has no arm64 code: $(lipo -archs "$exe")" >&2; exit 1; }
-done
+scripts/check-app-arch.sh "$APP"
 # Cra's own binaries carry the SDK they were built with, so AppKit gives them this macOS's windows (#876).
 scripts/check-sdk-version.sh "$APP/Contents/MacOS/$EXE" "$APP/Contents/MacOS/CraPluginHost" \
   "$DOCK_TILE/Contents/MacOS/CraDockTile"
@@ -311,7 +306,6 @@ LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchSe
 mkdir -p "$FINAL_APP"
 rsync -a --delete "$APP/" "$FINAL_APP/"
 "$LSREGISTER" -u "$APP" >/dev/null 2>&1 || true
-rm -rf "$STAGE"
 "$LSREGISTER" -u "$FINAL_APP" >/dev/null 2>&1 || true
 echo "Built $FINAL_APP"
 

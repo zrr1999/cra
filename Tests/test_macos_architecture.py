@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Check the supported build target and installer before they touch a real installation."""
 from pathlib import Path
+import plistlib
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -75,6 +78,31 @@ class MacArchitectureTests(unittest.TestCase):
                 self.assertIn("download failed", result.stderr)
                 self.assertEqual(request.read_text().splitlines()[-1],
                                  "https://github.com/zrr1999/weft/releases/latest/download/weft.zip")
+
+    @unittest.skipUnless(sys.platform == "darwin", "requires the macOS Mach-O tools")
+    def test_native_app_rejects_intel_code_in_embedded_helpers(self):
+        app = self.root / "weft.app"
+        contents = app / "Contents"
+        main = contents / "MacOS/weft"
+        main.parent.mkdir(parents=True)
+        (contents / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": main.name}))
+        helper = contents / "Frameworks/Update Helper.app/Contents/MacOS/Helper"
+        helper.parent.mkdir(parents=True)
+        intel = self.root / "intel"
+        for arch, output in (("arm64", main), ("x86_64", intel)):
+            subprocess.run(["xcrun", "clang", "-arch", arch, "-x", "c", "-", "-o", output],
+                           input=b"int main(void) { return 0; }", check=True)
+        checker = [ROOT / "scripts/check-app-arch.sh", app]
+        shutil.copy2(main, helper)
+        subprocess.run(checker, check=True)
+        shutil.copy2(intel, helper)
+        for kind in ("Intel", "universal"):
+            with self.subTest(kind=kind):
+                if kind == "universal":
+                    subprocess.run(["lipo", "-create", main, intel, "-output", helper], check=True)
+                result = subprocess.run(checker, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(str(helper), result.stderr)
 
 
 if __name__ == "__main__":

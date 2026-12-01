@@ -86,11 +86,16 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios \
             CODE_SIGNING_ALLOWED=NO build | tail -20
 
-      - name: Verify iOS display names
+      - name: Verify simulator bundle names and architectures
         run: |
+          shopt -s nullglob
           app=build/ios/Build/Products/Debug-iphonesimulator/weft.app
           for bundle in "$app" "$app/PlugIns/CraShare.appex" "$app/PlugIns/CraWidgets.appex"; do
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$bundle/Info.plist")" = weft
+            exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Info.plist")
+            for binary in "$bundle/$exe" "$bundle"/*.dylib; do
+              test "$(lipo -archs "$binary")" = arm64
+            done
           done
 
       - name: The app icon follows the Home Screen's Light, Dark and Tinted styles

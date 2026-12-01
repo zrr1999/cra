@@ -118,6 +118,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Test installer and embedded binary architectures
+        run: python3 Tests/test_macos_architecture.py
+
       - name: Cache the engine
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

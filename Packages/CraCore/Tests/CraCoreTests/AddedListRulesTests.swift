@@ -44,7 +44,7 @@ struct AddedListRulesTests {
         #expect(!rules.filters.blocks(url: "https://hosts.example/x.js", onPage: "hosts.example"))
         #expect(rules.appliedRules == 7)
         #expect(rules.skippedRules == 1)
-        #expect(CustomBlocklist.summary(rules) == "7 rules · 1 rule Cra can’t use")
+        #expect(CustomBlocklist.summary(rules) == "7 rules · 1 rule weft can’t use")
 
         // What WebKit gets: the list's rules, with its exceptions last.
         let lists = MobileBlocklist.customRuleLists(domains: rules.domains, filters: [rules.filters])
@@ -74,7 +74,7 @@ struct AddedListRulesTests {
         #expect(!rules.hasFilterRules)
         #expect(rules.domains == parsed.domains)
         #expect(rules.skippedRules == parsed.skippedRules)
-        #expect(CustomBlocklist.summary(rules) == "4 domains · 1 rule Cra can’t use")
+        #expect(CustomBlocklist.summary(rules) == "4 domains · 1 rule weft can’t use")
         #expect(BlocklistRules.keepsRulesFile(rules) == false)
         #expect(MobileBlocklist.customRuleLists(domains: rules.domains, filters: []).count == 1)
     }
@@ -127,7 +127,7 @@ struct AddedListRulesTests {
         #expect(!fallback.hasFilterRules)
         #expect(fallback.domains == ["ads.example", "hosts.example"])
         #expect(fallback.skippedRules == 6)
-        #expect(CustomBlocklist.summary(fallback) == "2 domains · 6 rules Cra can’t use")
+        #expect(CustomBlocklist.summary(fallback) == "2 domains · 6 rules weft can’t use")
 
         let stale = CachedBlocklistRules(url: url, fetched: fetched.addingTimeInterval(-86400), listText: Self.mixed)
         #expect(!BlocklistRules.loading(kept: kept, rulesFile: stale).hasFilterRules)

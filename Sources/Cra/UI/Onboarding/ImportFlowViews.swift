@@ -115,16 +115,16 @@ private struct DefaultBrowserStep: View {
             VStack(alignment: .leading, spacing: 8) {
                 SelectableRow(c: c, checked: system.isDefaultBrowser || model.setAsDefault, disabled: system.isDefaultBrowser,
                               toggle: { model.setAsDefault.toggle() }) {
-                    RowTitle(title: "Set Cra as default browser",
-                             caption: system.isDefaultBrowser ? "Cra already opens your links" : "Open links and web pages in Cra by default", c: c)
+                    RowTitle(title: "Set weft as default browser",
+                             caption: system.isDefaultBrowser ? "weft already opens your links" : "Open links and web pages in weft by default", c: c)
                 }
                 SelectableRow(c: c, checked: system.isInDock || model.addToDock, disabled: system.isInDock,
                               toggle: { model.addToDock.toggle() }) {
-                    RowTitle(title: "Add Cra to Dock",
-                             caption: system.isInDock ? "Cra is already in your Dock" : "Quick access to Cra whenever you need it", c: c)
+                    RowTitle(title: "Add weft to Dock",
+                             caption: system.isInDock ? "weft is already in your Dock" : "Quick access to weft whenever you need it", c: c)
                 }
                 SelectableRow(c: c, checked: model.launchAtLogin, toggle: { model.launchAtLogin.toggle() }) {
-                    RowTitle(title: "Open Cra at login", caption: "Automatically open Cra when you sign in", c: c)
+                    RowTitle(title: "Open weft at login", caption: "Automatically open weft when you sign in", c: c)
                 }
             }
             .frame(width: ImportMetrics.columnWidth)
@@ -169,7 +169,7 @@ private struct SourceStep: View {
             .mask(ScrollFade())
             .offset(y: ImportMetrics.listTop - 8)
             if model.needsFullDiskAccess, let name = model.source?.rawValue {
-                Text("macOS keeps \(name)'s data from other apps. Turn on Cra in Full Disk Access, then come back here. If Cra is already on, quit and reopen Cra.")
+                Text("macOS keeps \(name)'s data from other apps. Turn on weft in Full Disk Access, then come back here. If weft is already on, quit and reopen weft.")
                     .font(.system(size: 12)).foregroundStyle(c.body)
                     .frame(width: ImportMetrics.columnWidth, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -209,7 +209,7 @@ private struct SpacesStep: View {
             BackLink(c: c) { model.go(.source) }
             StepHeader(title: "Select spaces to import",
                        subtitle: model.source?.kind == .bookmarksFile ? "Your bookmarks come over as one space, with their folders."
-                           : "We'll import your \(name) spaces, tabs, and folders to Cra.", c: c)
+                           : "We'll import your \(name) spaces, tabs, and folders to weft.", c: c)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array((plan?.spaces ?? []).enumerated()), id: \.offset) { i, sp in
@@ -268,7 +268,7 @@ private struct ExtensionsStep: View {
         ZStack(alignment: .topLeading) {
             BackLink(c: c) { model.go(.spaces) }
             StepHeader(title: "Import your extensions",
-                       subtitle: "Pick your essentials. You can always add more extensions later as you settle in with Cra.", c: c)
+                       subtitle: "Pick your essentials. You can always add more extensions later as you settle in with weft.", c: c)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(model.extensions) { e in
@@ -278,7 +278,7 @@ private struct ExtensionsStep: View {
                         SelectableRow(c: c, checked: model.selectedExtensions.contains(e.id), toggle: { model.toggleExtension(e.id) }) {
                             ExtensionIcon(image: e.icon, size: 24, c: c)
                             RowTitle(title: e.name,
-                                     caption: installed ? "Already in Cra · \(e.version)"
+                                     caption: installed ? "Already in weft · \(e.version)"
                                         : (e.isEnabled ? e.version + profiles : "Turned off in \(model.source?.rawValue ?? "Arc")"),
                                      c: c)
                         }
@@ -335,9 +335,9 @@ private struct ProgressStep: View {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(model.failures, id: \.self) { Text($0).lineLimit(2) }
                         if model.importedExtensionCount > 0 {
-                            Text("Cra restarts once to load your extensions. Their settings and sign-ins stay in \(model.source?.rawValue ?? "Arc").")
+                            Text("weft restarts once to load your extensions. Their settings and sign-ins stay in \(model.source?.rawValue ?? "Arc").")
                         } else if model.credentialsStaged {
-                            Text("Cra restarts once to bring in your passwords and sign-ins.")
+                            Text("weft restarts once to bring in your passwords and sign-ins.")
                         }
                     }
                     .font(.system(size: 12)).foregroundStyle(c.caption)
@@ -346,7 +346,7 @@ private struct ProgressStep: View {
             }
             .frame(width: ImportMetrics.columnWidth, alignment: .topLeading)
             .offset(y: ImportMetrics.listTop - 8)
-            PrimaryButton(title: model.needsRelaunch && !model.firstRun && !model.credentialsAttempted ? "Restart Cra" : "Continue",
+            PrimaryButton(title: model.needsRelaunch && !model.firstRun && !model.credentialsAttempted ? "Restart weft" : "Continue",
                           c: c, enabled: model.finished) { model.continueFromProgress() }
                 .offset(x: -1, y: ImportMetrics.buttonTop)
         }

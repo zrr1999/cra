@@ -142,7 +142,7 @@ struct ShortcutsPane: View {
             }
             Text(a?.name ?? "Custom Shortcuts").font(.system(size: 14, weight: .semibold))
                 .padding(.top, 22)
-            Text(a.map { ShortcutDescriptions.text(for: $0) } ?? "Change shortcuts for your favorite actions, and even choose whether Cra or a website takes priority.")
+            Text(a.map { ShortcutDescriptions.text(for: $0) } ?? "Change shortcuts for your favorite actions, and even choose whether weft or a website takes priority.")
                 .font(.system(size: 12)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
@@ -366,11 +366,11 @@ enum ShortcutDescriptions {
         "promoteLittleWindow": "Move the Little Window’s or Peek’s page into the space its Open in button names.",
         "closeLittleWindows": "Close all Little Windows.",
         "settings": "Open Settings.",
-        "setDefaultBrowser": "Make Cra the default browser.",
+        "setDefaultBrowser": "Make weft the default browser.",
         "importData": "Bring tabs, spaces and extensions over from Arc or Dia.",
         "rebuildArcProfiles": "Put spaces imported from Arc back on their Arc profiles, with their sign-ins and extensions.",
         "clearBrowsingData": "Delete history, cookies and cached files with Chrome’s dialog.",
         "languageSettings": "Choose the languages websites show their pages in, for this space’s profile.",
-        "checkForUpdates": "Look for a newer version of Cra.",
+        "checkForUpdates": "Look for a newer version of weft.",
     ]
 }

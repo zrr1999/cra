@@ -22,7 +22,7 @@ git -C "$repo" -c user.name=t -c user.email=t@t commit -q --allow-empty -m one
 cat > "$T/bin/xcodebuild" <<'SH'
 #!/bin/bash
 if [[ " $* " == *" archive "* ]]; then
-  while [ $# -gt 0 ]; do [ "$1" = -archivePath ] && mkdir -p "$2/Products/Applications/Cra.app"; shift; done
+  while [ $# -gt 0 ]; do [ "$1" = -archivePath ] && mkdir -p "$2/Products/Applications/weft.app"; shift; done
   echo "** ARCHIVE SUCCEEDED **"; exit 0
 fi
 if [ "$FAKE_EXPORT" = fail ]; then

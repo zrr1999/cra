@@ -1,6 +1,6 @@
 #!/bin/bash
 # setup.sh: the bench folder ($XBENCH_DIR, default ~/CraBench): tools, pages, Speedometer 3.1 with the score hook,
-# and the offline profile. Then: copy a signed Cra build to $XBENCH_DIR/Cra.app and Helium's to Helium.app, run
+# and the offline profile. Then: copy a signed Cra build to $XBENCH_DIR/weft.app and Helium's to Helium.app, run
 # prep.sh for Arc and Dia, and `xbench.py warm <browser>` once for each of cra helium arc dia.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; B="${XBENCH_DIR:-$HOME/CraBench}"

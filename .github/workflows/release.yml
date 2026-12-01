@@ -177,10 +177,10 @@ jobs:
       - name: Checksums for both CPUs
         run: |
           cd dist
-          for f in Cra.dmg Cra.zip appcast.xml appcast-stable.xml Cra-Intel.dmg Cra-Intel.zip appcast-intel.xml appcast-stable-intel.xml; do
+          for f in weft.dmg weft.zip appcast.xml appcast-stable.xml weft-Intel.dmg weft-Intel.zip appcast-intel.xml appcast-stable-intel.xml; do
             [ -f "$f" ] || { echo "Missing $f" >&2; exit 1; }
           done
-          sha256sum Cra*.zip Cra*.dmg > SHA256SUMS.txt
+          sha256sum weft*.zip weft*.dmg > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Upload artifacts
@@ -201,7 +201,7 @@ jobs:
           # Unsigned builds stay regular releases: releases/latest (the website and
           # scripts/install.sh) skips pre-releases.
           if [ "$SIGNED" = "true" ]; then
-            echo "Download \`Cra.dmg\` (Apple silicon) or \`Cra-Intel.dmg\` (Intel) below, open it and drag Cra to Applications." >> "$NOTES"
+            echo "Download \`weft.dmg\` (Apple silicon) or \`weft-Intel.dmg\` (Intel) below, open it and drag weft to Applications." >> "$NOTES"
           else
             cat .github/release-notes-unsigned.md >> "$NOTES"
           fi

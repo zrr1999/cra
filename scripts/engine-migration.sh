@@ -4,7 +4,7 @@
 #   CEF_APP=<Cra on CEF>.app ENGINE_APP=<Cra on the engine>.app scripts/engine-migration.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
-: "${CEF_APP:?CEF_APP=<a Cra.app on CEF>}" "${ENGINE_APP:=$PWD/build/Cra.app}"
+: "${CEF_APP:?CEF_APP=<a weft.app on CEF>}" "${ENGINE_APP:=$PWD/build/weft.app}"
 DATA="$(mktemp -d /tmp/cra-migration.XXXXXX)"
 trap 'rm -rf "$DATA"' EXIT
 CRA_APP="$CEF_APP" CRA_SCENARIO_DATA="$DATA" scripts/scenario.sh Migration/cef-write || exit 1

@@ -45,7 +45,7 @@ enum LaunchAction: Equatable {
 
 struct SearchIntent: AppIntent {
     static let title: LocalizedStringResource = "Search"
-    static let description = IntentDescription("Opens Cra ready to search, or searches for what you give it.")
+    static let description = IntentDescription("Opens weft ready to search, or searches for what you give it.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Search for")
@@ -76,7 +76,7 @@ struct BrowseForMeIntent: AppIntent {
 
 struct VoiceSearchIntent: AppIntent {
     static let title: LocalizedStringResource = "Voice Search"
-    static let description = IntentDescription("Opens Cra listening for what to search for.")
+    static let description = IntentDescription("Opens weft listening for what to search for.")
     static let openAppWhenRun = true
 
     @MainActor

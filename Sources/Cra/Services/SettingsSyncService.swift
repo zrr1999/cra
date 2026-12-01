@@ -72,7 +72,7 @@ final class SettingsSyncService {
     /// The bundle a Use That Sidebar could not apply: not asked about again, so its error shows until a new one comes.
     private var failedChoice: SyncManifest?
 
-    static let newerCraError = "Your other Mac syncs with a newer version of Cra. Update Cra on this Mac to keep syncing."
+    static let newerCraError = "Your other Mac syncs with a newer version of weft. Update weft on this Mac to keep syncing."
 
     /// Reads keybindings.json again after a bundle wrote it (KeyBindingRegistry.reloadOverrides).
     var keybindingsChanged: @MainActor () -> Void = {}
@@ -555,7 +555,7 @@ final class SettingsSyncService {
     func importBundle(from picked: URL, done: @escaping @MainActor (String?) -> Void) {
         let done = answering(done)
         lookHashed(at: Self.bundleFolder(in: picked)) { [self] found in
-            guard case .bundle(let manifest, let bundle) = found else { return done("The folder holds no Cra settings.") }
+            guard case .bundle(let manifest, let bundle) = found else { return done("The folder holds no weft settings.") }
             do {
                 transferPictures(try picturesLacking(manifest, bundle, base: nil)) { [self] result in
                     take(result)
@@ -799,9 +799,9 @@ final class SettingsSyncService {
     /// What Settings says while an easel file, or the easel folder, that this Mac can't read holds its bundle back.
     private static func unreadableEasels(_ easels: LocalEasels) -> String {
         if easels.unlisted {
-            return "Cra can't read the \(SettingsSync.easelsName) folder in its data folder, so sync waits and your other Mac keeps its easels."
+            return "weft can't read the \(SettingsSync.easelsName) folder in its data folder, so sync waits and your other Mac keeps its easels."
         }
-        return "Cra can't read the easel file \(easels.unreadable.sorted().joined(separator: ", ")), so sync waits and your other Mac keeps its copy of that easel."
+        return "weft can't read the easel file \(easels.unreadable.sorted().joined(separator: ", ")), so sync waits and your other Mac keeps its copy of that easel."
     }
 
     /// Where a bundle path under `Easels/` is on this Mac.
@@ -1208,7 +1208,7 @@ final class SettingsSyncService {
                 // Import copied them: one lacking now went from this Mac since.
                 let names = copies.compactMap { if case .take(_, _, let target, _) = $0 { target.lastPathComponent } else { nil } }
                 throw CocoaError(.fileNoSuchFile, userInfo: [NSLocalizedDescriptionKey:
-                    "The picture \(names.joined(separator: ", ")) went from this Mac while Cra imported it. Import again to copy it."])
+                    "The picture \(names.joined(separator: ", ")) went from this Mac while weft imported it. Import again to copy it."])
             }
             // Applied again once they are copied.
             picturesOffMain(copies) { [weak self] failed in
@@ -1278,7 +1278,7 @@ final class SettingsSyncService {
     /// manifest, so this is its next bundle on the way, not a failure. Import says so, as nothing writes an export.
     struct BundleChanged: LocalizedError {
         let path: String
-        var errorDescription: String? { "\(path) changed while Cra read it. Try again." }
+        var errorDescription: String? { "\(path) changed while weft read it. Try again." }
     }
 
     /// Settings shows why this Mac stopped syncing: an easel it could not save. The next look tries again; a bundle

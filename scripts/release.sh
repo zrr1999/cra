@@ -2,8 +2,8 @@
 # Full distributable build: build, sign, notarize, package, notarize the DMG, and
 # write the Sparkle appcast for the update archive, once per CPU.
 #   CRA_VERSION=0.1.0 CRA_SIGN_IDENTITY="Developer ID Application: …" scripts/release.sh
-# Every release ships Apple silicon (Cra.dmg, Cra.zip, appcast.xml, appcast-stable.xml) and Intel
-# (Cra-Intel.dmg, Cra-Intel.zip, appcast-intel.xml, appcast-stable-intel.xml). CRA_ARCHS="arm64" (or "x86_64")
+# Every release ships Apple silicon (weft.dmg, weft.zip, appcast.xml, appcast-stable.xml) and Intel
+# (weft-Intel.dmg, weft-Intel.zip, appcast-intel.xml, appcast-stable-intel.xml). CRA_ARCHS="arm64" (or "x86_64")
 # builds one; the Release workflow runs one per job and merges them.
 # Without CRA_SIGN_IDENTITY it still produces an ad-hoc build and packages, so
 # the pipeline can be exercised before certificates exist. The appcast needs the
@@ -44,19 +44,19 @@ RESUME="${CRA_RESUME:-}"
 [ -n "$RESUME" ] || rm -rf build/dist
 mkdir -p build/dist
 for ARCH in $ARCHS; do
-  # build.sh's rule: the host CPU builds build/Cra.app, the other one build/<arch>/Cra.app.
-  if [ "$ARCH" = "$(uname -m)" ]; then APP="build/Cra.app"; else APP="build/$ARCH/Cra.app"; fi
-  if [ -n "$RESUME" ] && [ -f "$RESUME/$ARCH/Cra.app.zip" ] && ls "$RESUME/$ARCH"/*.dmg.submission >/dev/null 2>&1; then
+  # build.sh's rule: the host CPU builds build/weft.app, the other one build/<arch>/weft.app.
+  if [ "$ARCH" = "$(uname -m)" ]; then APP="build/weft.app"; else APP="build/$ARCH/weft.app"; fi
+  if [ -n "$RESUME" ] && [ -f "$RESUME/$ARCH/weft.app.zip" ] && ls "$RESUME/$ARCH"/*.dmg.submission >/dev/null 2>&1; then
     echo "Resuming $ARCH from $RESUME/$ARCH (submission $(cat "$RESUME/$ARCH"/*.dmg.submission))"
     rm -rf "$APP" && mkdir -p "$(dirname "$APP")"
-    ditto -x -k "$RESUME/$ARCH/Cra.app.zip" "$(dirname "$APP")"
+    ditto -x -k "$RESUME/$ARCH/weft.app.zip" "$(dirname "$APP")"
     cp "$RESUME/$ARCH"/*.dmg "$RESUME/$ARCH"/*.dmg.submission build/dist/
     scripts/fetch-sparkle.sh   # build.sh fetches it; the appcast below signs with it
     SUFFIX="$(scripts/asset-suffix.sh "$APP")"
   else
     CRA_ARCH="$ARCH" scripts/build.sh release
     SUFFIX="$(scripts/asset-suffix.sh "$APP")"
-    rm -f "build/dist/Cra$SUFFIX.dmg.submission"
+    rm -f "build/dist/weft$SUFFIX.dmg.submission"
     # The DMG holds the app as signed; its notarization covers both, and notarize-dist.sh packs it again stapled.
     scripts/package.sh "$APP"
   fi
@@ -71,15 +71,15 @@ for ARCH in $ARCHS; do
   WEB_FEATURES_PID=""
   if [ "$ARCH" = "$(uname -m)" ] && { [ -z "${CRA_SKIP_WEB_FEATURES:-}" ] || [ -z "${CRA_SKIP_SNAPSHOTS:-}" ]; }; then
     rm -rf build/web-features && mkdir -p build/web-features
-    ditto "$APP" build/web-features/Cra.app
+    ditto "$APP" build/web-features/weft.app
     (
       # Each writes 0 or 1 (set -e would end the subshell on the first failure, before the snapshots ran).
       if [ -z "${CRA_SKIP_WEB_FEATURES:-}" ]; then
-        if CRA_APP="$PWD/build/web-features/Cra.app" CRA_BUDGETS=report scripts/scenario.sh web-features \
+        if CRA_APP="$PWD/build/web-features/weft.app" CRA_BUDGETS=report scripts/scenario.sh web-features \
           > build/web-features/run.log 2>&1; then echo 0; else echo 1; fi > build/web-features/web-features.status
       fi
       if [ -z "${CRA_SKIP_SNAPSHOTS:-}" ]; then
-        if CRA_APP="$PWD/build/web-features/Cra.app" scripts/scenario.sh snapshots \
+        if CRA_APP="$PWD/build/web-features/weft.app" scripts/scenario.sh snapshots \
           > build/web-features/snapshots.log 2>&1; then echo 0; else echo 1; fi > build/web-features/snapshots.status
       fi
     ) &
@@ -91,17 +91,17 @@ for ARCH in $ARCHS; do
   if [ "$IDENTITY" != "-" ]; then
     # Two submissions per CPU (notarize-dist.sh): the DMG as packaged, whose ticket goes on the app, then the DMG
     # packed again with that stapled app. An install from the DMG then carries its ticket offline (GitHub #720).
-    scripts/notarize-dist.sh "$APP" "build/dist/Cra$SUFFIX.dmg"
+    scripts/notarize-dist.sh "$APP" "build/dist/weft$SUFFIX.dmg"
     # The DMG and the app inside it both carry their tickets, or the release stops.
     MNT="$(mktemp -d)"
-    hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "build/dist/Cra$SUFFIX.dmg" > /dev/null
-    if xcrun stapler validate -q "$MNT/Cra.app"; then IN_DMG=stapled; else IN_DMG=missing; fi
+    hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "build/dist/weft$SUFFIX.dmg" > /dev/null
+    if xcrun stapler validate -q "$MNT/weft.app"; then IN_DMG=stapled; else IN_DMG=missing; fi
     hdiutil detach -quiet "$MNT" || true
-    [ "$IN_DMG" = stapled ] || { echo "Release stopped: Cra.app in Cra$SUFFIX.dmg has no notarization ticket" >&2; exit 1; }
-    xcrun stapler validate -q "build/dist/Cra$SUFFIX.dmg" ||
-      { echo "Release stopped: Cra$SUFFIX.dmg has no notarization ticket" >&2; exit 1; }
+    [ "$IN_DMG" = stapled ] || { echo "Release stopped: weft.app in weft$SUFFIX.dmg has no notarization ticket" >&2; exit 1; }
+    xcrun stapler validate -q "build/dist/weft$SUFFIX.dmg" ||
+      { echo "Release stopped: weft$SUFFIX.dmg has no notarization ticket" >&2; exit 1; }
     # Zip the stapled app: Sparkle updates and scripts/install.sh carry the ticket offline.
-    ditto -c -k --keepParent "$APP" "build/dist/Cra$SUFFIX.zip"
+    ditto -c -k --keepParent "$APP" "build/dist/weft$SUFFIX.zip"
     # On its own line so set -e fails the release when Gatekeeper rejects the app.
     spctl --assess --type execute --verbose=2 "$APP"
     echo "Gatekeeper accepts $APP"
@@ -113,8 +113,8 @@ for ARCH in $ARCHS; do
     wait "$WEB_FEATURES_PID" || true
     # Never left registered next to the installed Cra.
     /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
-      -u build/web-features/Cra.app 2>/dev/null || true
-    rm -rf build/web-features/Cra.app
+      -u build/web-features/weft.app 2>/dev/null || true
+    rm -rf build/web-features/weft.app
     if [ -z "${CRA_SKIP_WEB_FEATURES:-}" ]; then
       cp build/scenarios/web-features.txt "build/dist/web-features-$ARCH.txt"
       cat "build/dist/web-features-$ARCH.txt"
@@ -140,13 +140,13 @@ for ARCH in $ARCHS; do
   export CRA_STABLE_FEED="$STABLE_DIR/appcast$SUFFIX_LOWER.xml"
   if [ "$CRA_STABLE_VERSION" != "$CRA_VERSION" ]; then
     curl -fsSL -o "$CRA_STABLE_FEED" \
-      "https://github.com/VictorKildahl/cra/releases/download/v$CRA_STABLE_VERSION/appcast$SUFFIX_LOWER.xml"
+      "https://github.com/zrr1999/weft/releases/download/v$CRA_STABLE_VERSION/appcast$SUFFIX_LOWER.xml"
   else
     unset CRA_STABLE_FEED  # this release is Stable itself
   fi
   # Installed copies update from the zip; the appcast must sign the final one.
-  scripts/appcast.sh "build/dist/Cra$SUFFIX.zip" "$APP" "${CRA_RELEASE_NOTES:-}"
+  scripts/appcast.sh "build/dist/weft$SUFFIX.zip" "$APP" "${CRA_RELEASE_NOTES:-}"
 done
-(cd build/dist && shasum -a 256 Cra*.zip Cra*.dmg > SHA256SUMS.txt)
+(cd build/dist && shasum -a 256 weft*.zip weft*.dmg > SHA256SUMS.txt)
 echo "Release artifacts in build/dist:"
 ls -la build/dist

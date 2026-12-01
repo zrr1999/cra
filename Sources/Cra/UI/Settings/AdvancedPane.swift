@@ -18,12 +18,12 @@ struct AdvancedPane: View {
             // Arc's Advanced (Arc 1.172.2, GitHub #372): three cards of switches on coloured tiles, then buttons.
             // Its Shared Quotes switch isn't in Cra (the links it makes are arc.net's).
             SettingsCard {
-                SettingsTileRow("Play Cra sound effects", symbol: "speaker.wave.2.fill", tile: .blue, isOn: $store.settings.soundEffects)
+                SettingsTileRow("Play weft sound effects", symbol: "speaker.wave.2.fill", tile: .blue, isOn: $store.settings.soundEffects)
                 SettingsCardDivider()
                 SettingsTileRow("Haptic feedback when reordering tabs", symbol: "hand.tap.fill", tile: .blue, isOn: $store.settings.hapticFeedbackOnReorder)
             }
             SettingsCard {
-                SettingsTileRow("When opening Cra, restore windows from previous session", symbol: "macwindow", tile: .green, isOn: $store.settings.restoreWindows)
+                SettingsTileRow("When opening weft, restore windows from previous session", symbol: "macwindow", tile: .green, isOn: $store.settings.restoreWindows)
                 SettingsCardDivider()
                 SettingsTileRow("Allow window dragging from the top of webpages", symbol: "rectangle.topthird.inset.filled", tile: .green, isOn: $store.settings.pageTopWindowDrag)
                 SettingsCardDivider()
@@ -45,11 +45,11 @@ struct AdvancedPane: View {
             }
             .padding(.top, 14)
 
-            SettingsHeader("Cra").padding(.top, 20)
+            SettingsHeader("weft").padding(.top, 20)
             SettingsFeatureCard {
                 // The switch is Arc's General ▸ "Automatically update my Arc".
                 SettingsPlainRow("Updates",
-                                 detail: "Cra downloads new versions in the background and installs them the next time it opens (General).",
+                                 detail: "weft downloads new versions in the background and installs them the next time it opens (General).",
                                  trailing: { EmptyView() }) {
                     HStack(spacing: 8) {
                         Button("Check for Updates…") { updater.checkForUpdates(nil) }
@@ -60,7 +60,7 @@ struct AdvancedPane: View {
                 SettingsCardDivider()
                 // GitHub #476, not in Arc: a version that breaks something stays on New until it's fixed.
                 SettingsPlainRow("Update channel",
-                                 detail: "New gets each version of Cra the day it comes out. Stable gets a version once it has held up on New.",
+                                 detail: "New gets each version of weft the day it comes out. Stable gets a version once it has held up on New.",
                                  trailing: {
                                      Picker("Update channel", selection: $updater.channel) {
                                          ForEach(UpdateChannel.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -71,16 +71,16 @@ struct AdvancedPane: View {
                     // Sparkle never installs an older version: going back to Stable now is a download.
                     if let stable = updater.olderStable, let diskImage = stable.diskImageURL {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Stable is Cra \(stable.version). This Mac stays on Cra \(Self.version) until Stable passes it, or you can install Stable now.")
+                            Text("Stable is weft \(stable.version). This Mac stays on weft \(Self.version) until Stable passes it, or you can install Stable now.")
                                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                            Button("Download Cra \(stable.version)") { actions.openURL(diskImage) }
+                            Button("Download weft \(stable.version)") { actions.openURL(diskImage) }
                         }
                     }
                 }
                 .onAppear { updater.lookUpStable() }
                 SettingsCardDivider()
                 SettingsToggleRow("Chrome engine for pages",
-                                  detail: "Pages run on Chromium, with Chrome extensions and Chrome DevTools. Takes effect when Cra restarts.",
+                                  detail: "Pages run on Chromium, with Chrome extensions and Chrome DevTools. Takes effect when weft restarts.",
                                   isOn: $store.settings.chromeEngine)
             }
 
@@ -103,12 +103,12 @@ struct AdvancedPane: View {
             SettingsFeatureCard {
                 // Not in Arc (X DM 7 Nov 2026): Arc opens on the tab in use last.
                 SettingsToggleRow("Start on a new tab",
-                                  detail: "When Cra opens, it starts on a new tab instead of the tab you used last.",
+                                  detail: "When weft opens, it starts on a new tab instead of the tab you used last.",
                                   isOn: $store.settings.startOnNewTab)
                 SettingsCardDivider()
                 // GitHub #231, not in Arc: ⌘Q puts Cra in the menu bar instead of quitting.
-                SettingsToggleRow("Keep Cra in the menu bar",
-                                  detail: "⌘Q closes Cra’s windows and pages but leaves it running in the menu bar, so \(newLittleWindow) opens a Little Window at once. Quit it from the menu bar.",
+                SettingsToggleRow("Keep weft in the menu bar",
+                                  detail: "⌘Q closes weft’s windows and pages but leaves it running in the menu bar, so \(newLittleWindow) opens a Little Window at once. Quit it from the menu bar.",
                                   isOn: $store.settings.keepInMenuBar)
             }
 
@@ -125,7 +125,7 @@ struct AdvancedPane: View {
 
             SettingsHeader("Agents").padding(.top, 20)
             SettingsFeatureCard {
-                SettingsToggleRow("Allow local agents to control Cra",
+                SettingsToggleRow("Allow local agents to control weft",
                                   detail: "AI agents on this Mac can read pages and act using your signed-in sessions, through MCP.",
                                   isOn: Binding(get: { MCPServer.shared.enabled }, set: { MCPServer.shared.setEnabled($0) })) {
                     Text(MCPServer.shared.status)
@@ -141,7 +141,7 @@ struct AdvancedPane: View {
                     SettingsCardRow {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Let agents run JavaScript in pages").font(.system(size: 13))
-                            Text("A script can read anything a page holds, including passwords Cra fills in.")
+                            Text("A script can read anything a page holds, including passwords weft fills in.")
                                 .font(.system(size: 11)).foregroundStyle(.secondary)
                         }
                     } trailing: {
@@ -194,11 +194,11 @@ struct AdvancedPane: View {
                     VStack(alignment: .leading, spacing: 3) {
                         // A click copies the version with its build and engine, for a bug report (GitHub #461).
                         Button(action: actions.copyVersion) {
-                            Text("Cra \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev")")
+                            Text("weft \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev")")
                                 .font(.system(size: 14, weight: .semibold))
                         }
                         .buttonStyle(.plain)
-                        .help("Copy the Cra version")
+                        .help("Copy the weft version")
                         .editorPointer(.link)
                         Text(EngineVersion.label(chromium: CraCEFRuntime.chromiumVersion(), cef: CraCEFRuntime.cefVersion()))
                             .font(.system(size: 12)).foregroundStyle(.secondary)

@@ -1,7 +1,7 @@
 # promise: #1025
 # ⌘T and "whats new", "what's new", "changelog" or "release notes" offers Release Notes, as Arc's command bar did
 # (Arc 1.174.3's MainMenu.nib: the row "Release Notes", action resourcesReleaseNotes, icon clock, keywords
-# "Changelog;Whats new;What's new;arc updates"). Return opens Cra's release notes in a new tab, as Help ▸ Release
+# "Changelog;Whats new;What's new;arc updates"). Return opens weft's release notes in a new tab, as Help ▸ Release
 # Notes does.
 budget rss=900 stalls50=40
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
@@ -40,4 +40,4 @@ expect-log Cra command bar rows changelog: open=1 mode=newTab selected=0 other:R
 cra://debug?key=%0D,36,0
 wait 1.5
 cra://debug?split=opened
-expect-log split opened: panes=none selected=https://crabrowser\.app/release-notes
+expect-log split opened: panes=none selected=https://github\.com/zrr1999/weft/releases

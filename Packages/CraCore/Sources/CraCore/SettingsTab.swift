@@ -25,7 +25,7 @@ public enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
     /// (Victor, 12 Nov 2026), from the name macOS has for them; "Cra" when macOS has none.
     public func title(fullName: String) -> String {
         switch self {
-        case .sync: return fullName.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? "Cra"
+        case .sync: return fullName.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? "weft"
         case .general: return "General"
         case .profiles: return "Profiles"
         case .max: return "Max"

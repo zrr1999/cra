@@ -374,7 +374,7 @@ def issue_body(report: Report) -> str:
                 f"CHROMIUM_TAG={show(report.target)} CRA_ARCH=x64 scripts/build-chromium.sh all",
                 "scripts/publish-engine.sh && ENGINE_CPU=x64 scripts/publish-engine.sh", "```", "",
                 f"Then set `ENGINE_VERSION={show(report.target)}` in `scripts/fetch-engine.sh` (and `CHROMIUM_TAG` in "
-                "`scripts/build-chromium.sh`), run the scenarios on `build/Cra.app`, commit and release."]
+                "`scripts/build-chromium.sh`), run the scenarios on `build/weft.app`, commit and release."]
     else:
         out += ["", f"No build of the engine's branch (`{show(branch(report.engine))}`) has every fix yet. Watch for a "
                     f"newer tag, or move to Chrome stable `{show(report.stable)}`."]

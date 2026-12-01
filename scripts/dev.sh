@@ -28,7 +28,7 @@ bootstrap() {
   mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks" || return 1
   sed -e "s/__VERSION__/0.0.0-dev/" -e "s/__BUILD__/0/" resources/Info.plist > "$APP/Contents/Info.plist"
   $PB -c "Set :CFBundleExecutable $NAME" -c "Set :CFBundleIdentifier dk.kildahl.cra.dev" \
-      -c "Set :CFBundleName $NAME" -c "Set :CFBundleDisplayName $NAME" \
+      -c "Set :CFBundleName weft Dev" -c "Set :CFBundleDisplayName weft Dev" \
       -c "Delete :CFBundleURLTypes" -c "Delete :CFBundleDocumentTypes" \
       -c "Delete :UTExportedTypeDeclarations" "$APP/Contents/Info.plist"
   $PB -c "Delete :SUFeedURL" "$APP/Contents/Info.plist"

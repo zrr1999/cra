@@ -1,6 +1,6 @@
 #!/bin/bash
 # Submits a file to Apple's notary service, waits, and staples the ticket.
-#   scripts/notarize.sh <file.zip|file.dmg> [path/to/Cra.app to staple]
+#   scripts/notarize.sh <file.zip|file.dmg> [path/to/weft.app to staple]
 # Credentials, the first that is set:
 #   NOTARY_KEYCHAIN_PROFILE   a profile stored with `xcrun notarytool store-credentials`
 #   NOTARY_API_KEY_PATH, NOTARY_API_KEY_ID, NOTARY_API_ISSUER

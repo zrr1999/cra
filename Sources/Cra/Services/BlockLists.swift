@@ -425,11 +425,11 @@ enum BlockListError: Error {
 
     var message: String {
         switch self {
-        case .network: return "Couldn’t reach the list. Cra tries again later."
-        case .status(let code): return "The server answered \(code). Cra tries again later."
-        case .unreadable: return "Cra couldn’t read the file."
+        case .network: return "Couldn’t reach the list. weft tries again later."
+        case .status(let code): return "The server answered \(code). weft tries again later."
+        case .unreadable: return "weft couldn’t read the file."
         case .tooBig: return "The list is bigger than 64 MB."
-        case .noDomains: return "Cra found no supported domain, network or element-hiding rules in this list."
+        case .noDomains: return "weft found no supported domain, network or element-hiding rules in this list."
         }
     }
 }

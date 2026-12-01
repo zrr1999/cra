@@ -1,5 +1,5 @@
 #!/bin/bash
-# Drives the real Cra.app through a user journey (Tests/Scenarios/<name>.scenario) on a
+# Drives the real weft.app through a user journey (Tests/Scenarios/<name>.scenario) on a
 # throwaway profile, behind your other windows, then checks the same invariants for every
 # scenario: still running, no new crash report, no page crash ("Aw, Snap!") in the performance
 # recorder's report, no fault in cra.log, the sidebar sound,
@@ -11,7 +11,7 @@
 #   scripts/scenario.sh web-features      the web features' scenarios (Tests/web-features.tsv), a release's gate
 #   scripts/scenario.sh snapshots         every scenario that takes a snapshot, compared strictly on a 2x screen, a release's gate
 #
-# CRA_APP (default build/Cra.app) picks the build; CRA_FLAGS (FeatureFlags) is passed on, so
+# CRA_APP (default build/weft.app) picks the build; CRA_FLAGS (FeatureFlags) is passed on, so
 # CRA_FLAGS=backdrop=material runs the NSVisualEffectView path. Scenarios marked
 # "requires screen" (they take over a Space) run only with CRA_SCENARIO_SCREEN=1, as in CI.
 # CRA_BUDGETS=report (the nightly on GitHub's runners) prints budgets and snapshot differences
@@ -77,7 +77,7 @@
 #                               <text>, after selecting that row (#779)
 #   bare-helper <suffix>        runs the engine's "Cra Helper (<suffix>)" with no arguments, as macOS launches the
 #                               Alerts helper for a notification click after it quit; fails unless it exits 0 in 10 s
-#   replace-app [chrome]        Cra.app replaced while Cra runs, as `brew upgrade --greedy` does: a scenario with this
+#   replace-app [chrome]        weft.app replaced while Cra runs, as `brew upgrade --greedy` does: a scenario with this
 #                               line runs its own copy of the app (an APFS clone in its output folder), which goes,
 #                               and a copy of it one version on takes its place; with `chrome`, that copy's engine
 #                               is on another Chrome too (Versions/<chrome> moved), so new pages can't start (the
@@ -108,7 +108,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
-APP="${CRA_APP:-$ROOT/build/Cra.app}"
+APP="${CRA_APP:-$ROOT/build/weft.app}"
 FIXTURES="$ROOT/Tests/Fixtures"
 EXTENSION_ID="$(cat "$FIXTURES/Extension/ID")"
 SIDE_PANEL_EXTENSION_ID="$(cat "$FIXTURES/SidePanelExtension/ID")"
@@ -164,7 +164,7 @@ if [ "${1:-}" = "web-features" ]; then
     else passed+=("$n"); fi
   done < "$RESULTS"
   rm -f "$RESULTS"
-  APP_FOR_REPORT="${CRA_APP:-$ROOT/build/Cra.app}"
+  APP_FOR_REPORT="${CRA_APP:-$ROOT/build/weft.app}"
   {
     echo "web features on $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_FOR_REPORT/Contents/Info.plist" 2>/dev/null || echo '?')" \
          "($(cat "$APP_FOR_REPORT/Contents/Frameworks/Cra Framework.framework/Versions/Current/Resources/Info.plist" 2>/dev/null | plutil -extract CFBundleShortVersionString raw - 2>/dev/null || echo 'engine ?'), $(uname -m))"
@@ -210,7 +210,7 @@ if [ "${1:-}" = "snapshots" ]; then
       if one "$n"; then passed+=("$n"); flaky+=("$n"); else failed+=("$n"); fi
     fi
   done
-  APP_FOR_REPORT="${CRA_APP:-$ROOT/build/Cra.app}"
+  APP_FOR_REPORT="${CRA_APP:-$ROOT/build/weft.app}"
   {
     echo "snapshots on $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_FOR_REPORT/Contents/Info.plist" 2>/dev/null || echo '?')" \
          "($(uname -m), on \"$SCREEN\"$([ -n "$VDISPLAY" ] && echo ', virtual'))"
@@ -240,8 +240,8 @@ OUT="$ROOT/build/scenarios/$NAME${CRA_FLAGS:+-${CRA_FLAGS//[^a-z]/}}"
 rm -rf "$OUT" && mkdir -p "$OUT"
 # replace-app replaces the app it runs, so that is a copy of the build.
 if grep -q '^replace-app' "$FILE"; then
-  mkdir -p "$OUT/app" && cp -c -R "$APP" "$OUT/app/Cra.app" || { echo "No copy of $APP"; exit 2; }
-  APP="$OUT/app/Cra.app"; EXE="$APP/Contents/MacOS/$(basename "$EXE")"
+  mkdir -p "$OUT/app" && cp -c -R "$APP" "$OUT/app/weft.app" || { echo "No copy of $APP"; exit 2; }
+  APP="$OUT/app/weft.app"; EXE="$APP/Contents/MacOS/$(basename "$EXE")"
 fi
 # The physical path: /tmp is a link to /private/tmp, and CEF takes a profile's folder for one
 # outside root_cache_path through it (in-memory storage instead), so spaces on a profile need it.
@@ -655,7 +655,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
         fi
       fi ;;
     replace-app)
-      next="$OUT/app-next/Cra.app"
+      next="$OUT/app-next/weft.app"
       rm -rf "$OUT/app-next" && mkdir -p "$OUT/app-next" && cp -c -R "$APP" "$next"
       plist="$next/Contents/Info.plist"
       version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist").1"
@@ -670,7 +670,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
         mv "$versions/$(readlink "$versions/Current")" "$versions/999.0.0.0" && ln -sfn 999.0.0.0 "$versions/Current"
       fi
       rm -rf "$APP" && mv "$next" "$APP"
-      echo "  Cra.app replaced by $version${2:+ on another Chrome}" ;;
+      echo "  weft.app replaced by $version${2:+ on another Chrome}" ;;
     fresh|requires|port|seed|env|arg|extension|profile|home|data-symlink|crash-report|hold-fds|ends-a-page) ;;
     *) problem "unknown scenario line: $line" ;;
   esac
@@ -724,7 +724,7 @@ if abs(seen - hitch) > max(2, hitch // 5): print(f"PROBLEM the recorder counted 
 # What the app does, so never a budget: no scenario crashes a page, and a renderer Cra let go
 # (tab sleep's discard) is no crash either (0.1.44 counted each one).
 ended = r["counters"].get("rendererTerminated", {})
-# A Cra.app replaced by one on another Chrome (replace-app chrome) has no helpers for this copy: that is the case.
+# A weft.app replaced by one on another Chrome (replace-app chrome) has no helpers for this copy: that is the case.
 if sys.argv[4] != "0": ended.pop("launch failed", None)
 # A page the scenario ended itself (ends-a-page: Task Manager's End task) was killed, not crashed.
 if sys.argv[5] != "0": ended.pop("killed", None)

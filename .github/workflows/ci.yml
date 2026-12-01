@@ -98,17 +98,24 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios \
             CODE_SIGNING_ALLOWED=NO build | tail -20
 
+      - name: Verify iOS display names
+        run: |
+          app=build/ios/Build/Products/Debug-iphonesimulator/weft.app
+          for bundle in "$app" "$app/PlugIns/CraShare.appex" "$app/PlugIns/CraWidgets.appex"; do
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$bundle/Info.plist")" = weft
+          done
+
       - name: The app icon follows the Home Screen's Light, Dark and Tinted styles
         # From iOS/Cra/Resources/AppIcon.icon (GitHub #952): actool compiles one icon stack per style.
         run: |
-          info="$(xcrun assetutil --info build/ios/Build/Products/Debug-iphonesimulator/Cra.app/Assets.car)"
+          info="$(xcrun assetutil --info build/ios/Build/Products/Debug-iphonesimulator/weft.app/Assets.car)"
           for style in UIAppearanceLight UIAppearanceDark ISAppearanceTintable; do
             python3 -c 'import json, sys; sys.exit(not any(a.get("Name") == "AppIcon" and a.get("AssetType") == "IconImageStack" and a.get("Appearance") == sys.argv[1] for a in json.loads(sys.stdin.read())[1:]))' "$style" <<< "$info" ||
               { echo "Assets.car has no AppIcon stack for $style"; exit 1; }
           done
 
   build:
-    name: Build Cra.app
+    name: Build weft.app
     # Same runner as release.yml, so CI builds what ships.
     runs-on: xcode-27
     steps:
@@ -125,8 +132,9 @@ jobs:
 
       - name: Verify bundle
         run: |
-          codesign --verify --deep --strict --verbose=2 build/Cra.app
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/Cra.app/Contents/Info.plist
+          codesign --verify --deep --strict --verbose=2 build/weft.app
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' build/weft.app/Contents/Info.plist)" = weft
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/weft.app/Contents/Info.plist
 
       # Cra's icon as this runner's Xcode 27 builds it from resources/AppIcon.icon (catalog, .icns, Settings tile), so
       # its Dock looks can be checked on a Mac with an older Xcode or macOS (GitHub #739).
@@ -141,7 +149,7 @@ jobs:
       - name: Smoke test
         continue-on-error: true
         timeout-minutes: 5
-        run: Tests/smoke-launch.sh build/Cra.app
+        run: Tests/smoke-launch.sh build/weft.app
 
       # One short journey on every pull request (thirty tabs put to sleep); the full set and the
       # component snapshots run nightly (nightly.yml). Not blocking until steady on these runners.
@@ -159,7 +167,7 @@ jobs:
           if-no-files-found: ignore
 
   build-intel:
-    name: Build Cra.app (Intel)
+    name: Build weft.app (Intel)
     # Every release ships an Intel copy too (scripts/release.sh), cross-compiled on this runner.
     runs-on: xcode-27
     steps:
@@ -176,5 +184,5 @@ jobs:
 
       - name: Verify bundle
         run: |
-          codesign --verify --deep --strict --verbose=2 build/x86_64/Cra.app
-          lipo -archs build/x86_64/Cra.app/Contents/MacOS/Cra
+          codesign --verify --deep --strict --verbose=2 build/x86_64/weft.app
+          lipo -archs build/x86_64/weft.app/Contents/MacOS/Cra

@@ -11,7 +11,7 @@
 #   launch:  start -> "launch: opened" in cra.log, and three new windows, each -> its first page's first
 #            contentful paint (timed from the newWindow command's HitchMonitor mark).
 #
-#   scripts/perf/bench.sh build/Cra.app build/perf/<label>
+#   scripts/perf/bench.sh build/weft.app build/perf/<label>
 #   MODES="idle latency" (default; also procs, launch)  IDLE=<seconds> (default 30)  BENCH_ENV="K=V ..." (passed to Cra)
 #   BENCH_ARGS="--disable-features=X,Y" (Chromium switches on Cra's command line; Cra appends its own)
 #

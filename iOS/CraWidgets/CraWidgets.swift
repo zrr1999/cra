@@ -18,8 +18,8 @@ struct SearchWidget: Widget {
         StaticConfiguration(kind: "dk.kildahl.cra.search", provider: StillProvider()) { _ in
             SearchWidgetView()
         }
-        .configurationDisplayName("Cra")
-        .description("Open Cra")
+        .configurationDisplayName("weft")
+        .description("Open weft")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
         // The capsule runs off the right edge: the widget lays itself out edge to edge.
         .contentMarginsDisabled()

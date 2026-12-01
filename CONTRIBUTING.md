@@ -78,7 +78,7 @@ features ship and there are real examples to point at
 
     git clone https://github.com/VictorKildahl/cra.git
     cd cra
-    scripts/build.sh          # fetches the engine on first run, builds build/Cra.app
+    scripts/build.sh          # fetches the engine on first run, builds build/weft.app
     scripts/build.sh debug    # debug build
     scripts/dev.sh            # dev loop: debug CraDev.app, rebuilds + relaunches on save
 

@@ -42,8 +42,8 @@ struct MemberCardTests {
 
     @Test func theNameIsMacOSsFullNameTidied() {
         #expect(MemberCard.displayName("  Victor   Kildahl ") == "Victor Kildahl")
-        #expect(MemberCard.displayName("") == "Cra Member")
-        #expect(MemberCard.displayName("   ") == "Cra Member")
+        #expect(MemberCard.displayName("") == "weft Member")
+        #expect(MemberCard.displayName("   ") == "weft Member")
     }
 
     @Test func aMemberFromCrasFirstYearGetsTheEarlyStamp() {
@@ -75,7 +75,7 @@ struct MemberCardTests {
     }
 
     @Test func theSharedLinkIsTheSiteTaggedAsAShare() {
-        #expect(ShareCra.link == "https://crabrowser.app/?utm_source=cra-app&utm_campaign=share")
+        #expect(ShareCra.link == "https://github.com/zrr1999/weft")
         #expect(ShareCra.text.hasPrefix(ShareCra.message))
         #expect(ShareCra.text.hasSuffix(ShareCra.link))
     }

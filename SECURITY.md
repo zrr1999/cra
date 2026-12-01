@@ -2,14 +2,10 @@
 
 ## Reporting a vulnerability
 
-Please report security problems privately through
-[GitHub's private vulnerability reporting](https://github.com/VictorKildahl/cra/security/advisories/new),
-not in a public issue. Include the Cra version (Cra ▸ About Cra), your macOS version, and
-the steps or a page that shows the problem.
-
-Cra is made by one person, so there is no guaranteed turnaround, but reports are read
-within a few days and fixes ship as a signed update that installs on its own. Reporters
-are credited in the release notes unless they'd rather not be.
+Use the private reporting button on the [weft Security page](https://github.com/zrr1999/weft/security)
+when available. If it is unavailable, ask a maintainer for a private contact channel
+before sharing details.
+For a problem confirmed in upstream Cra, use its [private reporting form](https://github.com/VictorKildahl/cra/security/advisories/new).
 
 ## Supported versions
 

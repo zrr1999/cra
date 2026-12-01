@@ -39,7 +39,7 @@ timers; `sharing.json` keeps `installID` and `checkInSentAt`. The body is CraCor
 |---|---|---|
 | `id` | `5B0F…` | A random UUID made on the first check-in and kept in `sharing.json`: the same Mac sends the same id every day. A new data folder makes a new one. |
 | `version` | `0.1.50` | |
-| `arch` | `arm64` | `x86_64` on Intel copies. |
+| `arch` | `arm64` | Native Apple silicon build. |
 
 Nothing else, and never anything from the usage stats: the two can't be tied together. Who sends
 is the same as above (`Sharing.mayReport`). `cra://debug?sharing=checkin` sends one now; scenario
@@ -56,7 +56,7 @@ count that day's users who share, per version, chip and macOS. The body is `Usag
 | `id` | `5B0F…` | A new random UUID per report: reports can't be linked by id. |
 | `version`, `build` | `0.1.38`, `202611100825` | |
 | `macOS` | `26.7` | Major and minor only. |
-| `arch` | `arm64` | `x86_64` on Intel copies. |
+| `arch` | `arm64` | Native Apple silicon build. |
 | `memoryGB` | `32` | Rounded. |
 | `spaces`, `profiles`, `tabs`, `extensions` | `21–50` | Ranges: 0, 1, 2–3, 4–5, 6–10, 11–20, 21–50, 51–100, 101+. |
 | `settings` | `{"httpsOnly": "true"}` | Only settings changed from the default, only those in `UsageStats.reportedSettings` (switches, choices, numbers). |
@@ -102,7 +102,7 @@ one of the dropped ids is refused (400).
 - Stats become one event in Phantom's "Cra app" site (a site of its own, so app reports never mix
   with the website's visits), sent server to server with no IP. The event is named after the
   version (`Cra 0.1.38`) and carries the report as readable fields, in the order Phantom's
-  card shows them: Version, Chip (Apple silicon or Intel), macOS (`macOS 26.7`), Memory (`32 GB`),
+  card shows them: Version, Chip (Apple silicon), macOS (`macOS 26.7`), Memory (`32 GB`),
   Tabs, Spaces, Profiles, Extensions, Build and Changed settings (`readable()` in
   `src/lib/app-reports.ts`). Each report's new id makes it a new
   visitor, so **visitors per day are the day's users who share**, and Phantom's events report

@@ -46,7 +46,7 @@ struct BlankWindowTests {
     }
 
     /// sidebar.json with a Blank Window's space: it loads and saves with its window id, outside
-    /// spaceOrder (CLAUDE.md rule 4).
+    /// spaceOrder (AGENTS.md rule 4).
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/220"))
     func sidebarWithABlankWindowLoadsAsRecorded() throws {
         let (loaded, recorded) = try ModelFixtureTests.load("sidebar-blank-window.json", as: SidebarDocument.self)

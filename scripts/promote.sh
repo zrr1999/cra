@@ -4,7 +4,7 @@
 #                                        commit it with scripts/feed-counts.tsv (push main afterwards)
 #   scripts/promote.sh 0.1.46 --dry-run  write them to build/promote and upload nothing
 # The latest GitHub release carries the feeds every Cra reads (releases/latest/download/...): appcast.xml
-# (the newest release for engine builds, then Stable) and appcast-stable.xml (Stable alone), each per CPU.
+# (the newest release for engine builds, then Stable) and appcast-stable.xml (Stable alone).
 # Promoting rewrites both from the two releases' own appcasts, so the signatures stay the ones the releases
 # were signed with. The next release carries Stable forward from scripts/stable-version, so push the commit.
 # Uploading over the feeds starts their download counts over, so their counts go to scripts/feed-counts.tsv first.
@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 VERSION="${1:?usage: scripts/promote.sh <version> [--dry-run]}"
 VERSION="${VERSION#v}"
 DRY="${2:-}"
-REPO=VictorKildahl/cra
+REPO="${CRA_REPO:-zrr1999/weft}"
 
 LATEST="$(gh release view -R "$REPO" --json tagName -q .tagName)"
 NEWEST="${LATEST#v}"
@@ -44,13 +44,11 @@ WORK="$(mktemp -d /tmp/cra-promote.XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
 OUT="build/promote"
 rm -rf "$OUT" && mkdir -p "$OUT"
-for SUFFIX in "" "-intel"; do
-  mkdir -p "$WORK/newest" "$WORK/stable"
-  gh release download -R "$REPO" "$LATEST" -p "appcast$SUFFIX.xml" -D "$WORK/newest" --clobber
-  gh release download -R "$REPO" "v$VERSION" -p "appcast$SUFFIX.xml" -D "$WORK/stable" --clobber
-  python3 scripts/appcast-feeds.py "$OUT" "$SUFFIX" "$WORK/newest/appcast$SUFFIX.xml" "$NEWEST" \
-    "$WORK/stable/appcast$SUFFIX.xml" "$VERSION"
-done
+mkdir -p "$WORK/newest" "$WORK/stable"
+gh release download -R "$REPO" "$LATEST" -p "appcast.xml" -D "$WORK/newest" --clobber
+gh release download -R "$REPO" "v$VERSION" -p "appcast.xml" -D "$WORK/stable" --clobber
+python3 scripts/appcast-feeds.py "$OUT" "$WORK/newest/appcast.xml" "$NEWEST" \
+  "$WORK/stable/appcast.xml" "$VERSION"
 
 # Replacing a feed starts its download count over, and those counts are the update checks the daily-users
 # estimate reads: keep them in scripts/feed-counts.tsv before the upload.
@@ -66,9 +64,9 @@ printf '%s\n' "$VERSION" > scripts/stable-version
 # Committed here, those two files only (a shared checkout may hold other work), so the counts and the
 # Stable version can't be left behind. Pushing stays yours: the next release reads stable-version from main.
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  git commit -q -m "Stable is Cra $VERSION" -m "scripts/promote.sh: feeds on $LATEST; their download counts before the upload are in scripts/feed-counts.tsv." \
+  git commit -q -m "🔖 chore(release): promote weft $VERSION to Stable" -m "Record the download counts on $LATEST before replacing its feeds." \
     -- scripts/stable-version scripts/feed-counts.tsv
-  echo "Stable is Cra $VERSION (feeds on $LATEST), committed as $(git rev-parse --short HEAD). Push main before the next release."
+  echo "Stable is weft $VERSION (feeds on $LATEST), committed as $(git rev-parse --short HEAD). Push main before the next release."
 else
-  echo "Stable is Cra $VERSION (feeds on $LATEST). Commit scripts/stable-version and scripts/feed-counts.tsv."
+  echo "Stable is weft $VERSION (feeds on $LATEST). Commit scripts/stable-version and scripts/feed-counts.tsv."
 fi

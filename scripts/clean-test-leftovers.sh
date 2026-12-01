@@ -9,48 +9,28 @@
 #      app.crabrowser.*, dev.cra.*, app.cra.*): Caches, HTTPStorages, WebKit, Saved Application
 #      State, Preferences and the per-user temp/cache folders. Never the installed Cra's own ids,
 #      never CraClip (dk.kildahl.cra.clip), never an app that is running.
-#   3. Claude Code scratchpads of this repo's finished sessions (main checkout and ../cra-wt-*
-#      worktrees): test bundles, data folders, recordings. A session's folder goes once nothing
-#      in it changed for --scratch-hours (default 24) and no process has a file in it open.
-#   4. LaunchServices entries of Cra bundles that no longer exist.
+#   3. LaunchServices entries of browser bundles that no longer exist.
 #
-# Usage:
-#   scripts/clean-test-leftovers.sh [--dry-run] [--scratch-hours N] [--keep-session ID]
-#   scripts/clean-test-leftovers.sh --hook      # Claude Code Stop hook: detaches, at most every 30 min
+# Usage: scripts/clean-test-leftovers.sh [--dry-run]
 #
 # Anything touched in the last hour is left alone, so a test copy that is starting up keeps its
 # files. Safe to run while other sessions test: running apps and open files are skipped.
 set -u
 
-DRY=0
-SCRATCH_HOURS=24
-KEEP_SESSION=""
-HOOK=0
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --dry-run) DRY=1 ;;
-    --scratch-hours) SCRATCH_HOURS="$2"; shift ;;
-    --keep-session) KEEP_SESSION="$2"; shift ;;
-    --hook) HOOK=1 ;;
-    -h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "unknown option: $1" >&2; exit 64 ;;
-  esac
-  shift
-done
+usage() { echo "Usage: scripts/clean-test-leftovers.sh [--dry-run]"; }
+[[ $# -le 1 ]] || { usage >&2; exit 64; }
+case "${1:-}" in
+  "") DRY=0 ;;
+  --dry-run) DRY=1 ;;
+  -h|--help) usage; exit 0 ;;
+  *) usage >&2; exit 64 ;;
+esac
 
-USER_TEMP="$(cd "$(getconf DARWIN_USER_TEMP_DIR)" && pwd -P)"   # …/T
-VAR_USER="$(dirname "$USER_TEMP")"                                # …/<hash>
+[[ "$(uname -s)" == Darwin ]] || { echo "This cleanup requires macOS." >&2; exit 1; }
+USER_TEMP="$(getconf DARWIN_USER_TEMP_DIR)" && [[ -d "$USER_TEMP" ]] || exit 1
+USER_TEMP="$(cd "$USER_TEMP" && pwd -P)" || exit 1
+VAR_USER="$(dirname "$USER_TEMP")"
 STATE="$USER_TEMP/cra-clean-test-leftovers"
-LOG="$STATE.log"
-
-if [ "$HOOK" = 1 ]; then
-  # The Stop hook passes {"session_id": …} on stdin. Return at once; the work runs detached.
-  session="$(sed -n 's/.*"session_id" *: *"\([^"]*\)".*/\1/p' | head -1)"
-  [ -n "$(find "$STATE.stamp" -mmin -30 2>/dev/null)" ] && exit 0
-  touch "$STATE.stamp"
-  nohup "$0" --keep-session "$session" >"$LOG" 2>&1 </dev/null &
-  exit 0
-fi
 
 # One run at a time (a lock older than an hour is from a run that died).
 LOCK="$STATE.lock"
@@ -74,11 +54,9 @@ recent() { [ -n "$(find "$1" -maxdepth 0 -mmin -60 2>/dev/null)" ]; }   # touche
 free_kb() { df -k "$HOME" | awk 'NR==2 {print $4}'; }
 before="$(free_kb)"
 
-scratch_root="$(cd "/tmp/claude-$(id -u)" 2>/dev/null && pwd -P)"
-
 # Everything under the cleaned folders that a process of this user has open, is in or runs.
 { lsof -nP -Fn 2>/dev/null | sed -n 's/^n//p'; ps -axww -o command=; } |
-  grep -F -e "$VAR_USER" -e "$HOME/Library" -e "/tmp/claude-" | sort -u >"$WORK/in-use"
+  grep -F -e "$VAR_USER" -e "$HOME/Library" | sort -u >"$WORK/in-use"
 # A process running from a code sign clone shows up under the clone's path only through +D
 # (a plain lsof names the original bundle, whose blocks the clone shares).
 lsof -nP -Fn +D "$VAR_USER/X" 2>/dev/null | sed -n 's/^n//p' >>"$WORK/in-use"
@@ -136,26 +114,10 @@ for loc in "$HOME/Library/Caches" "$HOME/Library/HTTPStorages" "$HOME/Library/We
   done
 done
 
-# 3. Scratchpads of this repo's finished sessions.
-repo="$(cd "$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir)/.." && pwd -P)"
-slug="$(echo "$repo" | sed 's#[/.]#-#g')"
-if [ -n "$scratch_root" ]; then
-  for project in "$scratch_root/$slug" "$scratch_root/$slug"-wt-* "$scratch_root/$slug"--claude-worktrees-*; do
-    [ -d "$project" ] || continue
-    for session in "$project"/*/; do
-      session="${session%/}"
-      [ -n "$KEEP_SESSION" ] && [ "$(basename "$session")" = "$KEEP_SESSION" ] && continue
-      [ -n "$(find "$session" -mmin "-$((SCRATCH_HOURS * 60))" -print -quit 2>/dev/null)" ] && continue
-      in_use "$session/" && continue
-      remove "$session"
-    done
-  done
-fi
-
-# 4. LaunchServices entries of Cra bundles that are gone (helpers are registered on their own).
+# 3. LaunchServices entries of Cra bundles that are gone (helpers are registered on their own).
 "$LSREGISTER" -dump 2>/dev/null |
   sed -n 's/^path: *\(.*\.app\) (0x[0-9a-f]*)$/\1/p' | sort -u |
-  grep -iE "cra|/tmp/claude-|/private/tmp/claude-" |
+  grep -iE "cra|weft" |
   while read -r app; do
     [ -e "$app" ] && continue
     if [ "$DRY" = 1 ]; then say "would unregister $app"; else "$LSREGISTER" -u "$app" 2>/dev/null; say "unregistered $app"; fi

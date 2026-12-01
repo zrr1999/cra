@@ -5,7 +5,7 @@
   scripts/check-engine-update.sh --check   exit 1 when the engine lacks a fix or is older than stable (release.sh)
   scripts/check-engine-update.sh --issue   when it does, open or update one "Chromium engine update available"
                                            issue naming the CVEs and the build to move to (hourly,
-                                           .github/workflows/engine-updates.yml)
+                                           .github/workflows/ce-engine-updates.yml)
 
 Three sources, all public:
   - Google's version history: the builds Mac stable is SERVING (releases without an end time). The plain versions
@@ -58,7 +58,7 @@ Version = tuple
 
 
 class Unreadable(Exception):
-    """A source could not be read. The message starts with "Could not read" (scripts/check-cef-release-hook.sh)."""
+    """A source could not be read. The message starts with "Could not read"."""
 
 
 def version(text: str) -> Version:
@@ -371,9 +371,9 @@ def issue_body(report: Report) -> str:
         out += ["", f"Move to **`{show(report.target)}`**: {kind}. On the Mac that builds the engine "
                     "(docs/chromium-engine.md):", "", "```sh",
                 f"CHROMIUM_TAG={show(report.target)} scripts/build-chromium.sh all",
-                f"CHROMIUM_TAG={show(report.target)} CRA_ARCH=x64 scripts/build-chromium.sh all",
-                "scripts/publish-engine.sh && ENGINE_CPU=x64 scripts/publish-engine.sh", "```", "",
-                f"Then set `ENGINE_VERSION={show(report.target)}` in `scripts/fetch-engine.sh` (and `CHROMIUM_TAG` in "
+                "scripts/publish-engine.sh", "```", "",
+                f"Then pin the published `ENGINE_REPO`, `ENGINE_RELEASE` and `ENGINE_VERSION={show(report.target)}` "
+                "in `scripts/fetch-engine.sh` (and `CHROMIUM_TAG` in "
                 "`scripts/build-chromium.sh`), run the scenarios on `build/weft.app`, commit and release."]
     else:
         out += ["", f"No build of the engine's branch (`{show(branch(report.engine))}`) has every fix yet. Watch for a "

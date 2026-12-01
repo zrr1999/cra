@@ -1,4 +1,4 @@
-# Contributing to Cra
+# Contributing to weft
 
 Thanks for helping. Bug reports with steps to repeat them are the most useful thing
 you can send. Code is welcome too, within the few rules below.
@@ -10,13 +10,11 @@ you can send. Code is welcome too, within the few rules below.
   include a screenshot or clip of both. Arc isn't the only source of truth, though: if
   Arc's way is unintuitive or worse than it could be, open an issue that makes the case,
   and we'll decide it on its merits.
-- **New ideas go to Discussions.** A feature Arc never had goes in
-  [Ideas](https://github.com/VictorKildahl/cra/discussions/categories/ideas), where others
-  can upvote it. Issues are for bugs and for Arc features Cra is missing; an idea opened as
-  an issue is labelled `not now` and closed, and may be moved there. An idea is closed
-  when it ships, when it's declined, or when it's still under 5 upvotes after 60 days
-  (`scripts/ideas-housekeeping.py`, weekly); one labelled `planned` stays open. What makes
-  a good one is under [Features Arc never had](#features-arc-never-had).
+- **Feature proposals.** Describe the problem and the intended interaction in the
+  feature request form when Issues is enabled, or in a draft pull request.
+  Repositories with an Ideas discussion category use upvotes to surface proposals.
+  The weekly cleanup keeps planned or pinned ideas and closes others below five votes
+  after 60 days.
 - **No cloud AI.** Arc Max-style cloud features (anything that needs an
   API key or sends pages away) are out of scope. The exception is features powered by the device's
   own on-device Apple Intelligence model, which never send anything off it. On the Mac: Ask on
@@ -26,18 +24,13 @@ you can send. Code is welcome too, within the few rules below.
   that can run Apple Intelligence and asking to turn it on when it's off.
 - **English only, for now.** Like Arc, the interface isn't translated: keeping every
   language in step with a UI that changes most days is more than one maintainer can carry.
-  Web pages and Chromium's own dialogs already follow the system language. If you'd like
-  Cra in your language, upvote the
-  [localization idea](https://github.com/VictorKildahl/cra/discussions/240) instead of
-  opening an issue or a PR.
+  Web pages and Chromium's own dialogs already follow the system language.
 - **No account, and nothing shared without asking.** Everything stays on the user's Mac. The
   one exception is opt-in: anonymous usage stats and crash reports, off until the user turns
   them on ([docs/sharing.md](docs/sharing.md)). A feature doesn't add to what they send.
 - **Native first.** The app is AppKit and SwiftUI; web content is Chromium, Chrome's own framework with a thin layer of Cra's.
 
-For anything bigger than a bug fix, open an issue or a
-[discussion](https://github.com/VictorKildahl/cra/discussions) first, so we can agree on
-the shape before you spend the time.
+For changes that need design feedback, describe the proposed interaction before implementing it.
 
 ### Features Arc never had
 
@@ -68,16 +61,12 @@ away, a second design language, or a feature that's mostly settings.
 Where Cra already differs from Arc, it's one decision at a time with a reason: favorites
 belong to each space, and a collapsed space header keeps the space's icon.
 
-To propose one, post it in
-[Ideas](https://github.com/VictorKildahl/cra/discussions/categories/ideas): the problem,
-which part of Cra it extends, and roughly how it would look. This list grows as original
-features ship and there are real examples to point at
-([#284](https://github.com/VictorKildahl/cra/discussions/284) is where it started).
+Explain the problem, the part of weft it extends and how the interaction would work.
 
 ## Getting set up
 
-    git clone https://github.com/VictorKildahl/cra.git
-    cd cra
+    git clone https://github.com/zrr1999/weft.git
+    cd weft
     scripts/build.sh          # fetches the engine on first run, builds build/weft.app
     scripts/build.sh debug    # debug build
     scripts/dev.sh            # dev loop: debug CraDev.app, rebuilds + relaunches on save
@@ -101,15 +90,32 @@ for either app use the same issue forms, which ask which app it is.
 
 ## Sending a change
 
-1. Fork, branch from `main`, keep the change to one thing.
+1. Fork and branch from `main`. Keep each PR focused. If a change depends on another
+   open PR, branch from that PR and target its branch.
 2. Match the code around you: naming, comments and structure. Doc comments say *why*,
    not what.
-3. Run it, and `scripts/test.sh`. CI builds and signs Cra, runs those tests and launches the
-   app, but none of that sees the screen: say in the PR how you tested it, and add a
-   screenshot or a short clip for anything visible. A fix for a bug that a test could
-   have caught comes with that test ([docs/development.md](docs/development.md#tests)).
+3. Run the app and `scripts/test.sh`. Include a regression test for a bug the suite can
+   exercise. See [development tests](docs/development.md#tests).
 4. Don't touch the release pipeline, signing or the engine pin unless that's the point of
    the PR. Releases are cut by the maintainer.
+
+### Commit messages and pull requests
+
+Commit subjects and English PR titles use the ZenDev `zendev` profile.
+The format is `<gitmoji> <type>(<scope>): <subject>` with an optional scope, for example
+`🐛 fix(tabs): preserve focus when closing a pinned tab` or `📝 docs: explain update channels`.
+The gitmoji must match the change type. GitHub uses the PR title as the squash commit subject.
+The rules and supported types are in [ZenDev's message guide](https://github.com/zendev-lab/zendev/blob/v0.6.0/docs/guides/message-checks.md).
+
+Install [prek](https://prek.j178.dev/) and run `prek install --prepare-hooks --allow-missing-config`
+once per clone. The `commit-msg` hook fixes unambiguous subjects and reports the ones that need
+your choice. The **PR message** check validates the title and the section headings of human-authored PRs.
+
+Use the [PR template](.github/pull_request_template.md). The body may be in Chinese.
+Explain the motivation and final behavior. For browser changes, describe what you did on the Mac or
+iPhone and what you saw. For UI changes, embed a screenshot as a GitHub PR attachment.
+Include the same scene in Arc or Arc Search for parity work and add a recording when motion matters.
+Use the optional sections for material limitations and concrete follow-up work.
 
 [docs/reviewing.md](docs/reviewing.md) lists what a review checks, so you can check it first.
 
@@ -121,7 +127,7 @@ A Boost for the gallery on crabrowser.app/boosts needs no Swift: one `boost.json
 The engine is Chrome's own framework, built from a Chrome stable tag with Cra's layer
 (`engine/chromium/cra`), H.264/AAC and the patches in `engine/chromium/patches`
 ([docs/chromium-engine.md](docs/chromium-engine.md)). Its version is pinned in
-`scripts/fetch-engine.sh`, which downloads the build from this repository's releases, so you
+`scripts/fetch-engine.sh`, which downloads the pinned Apple silicon build from upstream Cra, so you
 never need to build Chromium yourself. If your fix needs a change inside the engine, say so in
 the issue first: the maintainer rebuilds the engine for it, and every patch has to be carried
 through each Chrome update.

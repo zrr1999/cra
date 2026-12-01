@@ -1,6 +1,6 @@
 # What a release once shipped broken, outside the web features map (docs/web-features.md, "The gates"): each
 # release runs these scenarios with the map's, so the same thing can't ship broken twice. Add a row when an
-# update breaks something users had, once its fix is locked (CLAUDE.md rule 6).
+# update breaks something users had, once its fix is locked (AGENTS.md rule 6).
 # scenario	issue	what broke
 devtools-draws	#468	DevTools stayed blank after the 0.1.44 update
 engine-host-closes-profile-stays	#476	switching profiles crashed Cra on 0.1.45

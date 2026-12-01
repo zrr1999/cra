@@ -39,7 +39,7 @@ class ApplyPatches(unittest.TestCase):
         git = ["git", "-C", str(self.src)]
         subprocess.run(git + ["init", "-q"], check=True)
         subprocess.run(git + ["add", "-A"], check=True)
-        subprocess.run(git + ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "chrome"], check=True)
+        subprocess.run(git + ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "--no-gpg-sign", "-qm", "chrome"], check=True)
 
     def tearDown(self):
         self.dir.cleanup()

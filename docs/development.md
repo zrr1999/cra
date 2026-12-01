@@ -18,15 +18,14 @@ Notes for working on the code. How to send a change is in
 you.
 
 Requirements: macOS 14+ on Apple silicon, Xcode 16+, about 1 GB of disk for the engine and the
-build products. `CRA_ARCH=x86_64 scripts/build.sh` cross-compiles the
-Intel app into `build/x86_64/Cra.app` (another ~1 GB); every release ships both.
+build products. The macOS app runs natively on Apple silicon.
 
 Cra runs on Chrome's own framework with a thin layer of Cra's code built into it: the engine
 ([chromium-engine.md](chromium-engine.md)). `scripts/fetch-engine.sh` pins its version and downloads it into
 `vendor/engine` (not committed), from an `engine-*` release that `scripts/publish-engine.sh` publishes.
-`scripts/build-chromium.sh` builds it from a Chrome stable tag (~45 GB, 2–4 h a CPU) with the layer, Cra's
-patches and ungoogled-chromium's in `engine/chromium` (`apply.sh` puts them in the tree, each file it changes
-rebuilt from Chrome's own copy, so it runs again on a tree it already patched);
+`scripts/build-chromium.sh` builds it from a Chrome stable tag (~45 GB, 2–4 h) with the layer and the
+Cra and ungoogled-chromium patches in `engine/chromium`. `apply.sh` rebuilds each affected file from
+Chrome's original copy, so it can also run on a previously patched tree.
 `CRA_ENGINE_OUT=<out dir> scripts/build.sh` builds the app on such a local build. `scripts/check-engine-update.sh`
 says when the engine lacks a security fix Chrome stable has shipped (each CVE in Chrome's release posts, traced
 through Chromium's commits) or stable is newer; a release needs every fix.
@@ -51,7 +50,7 @@ through Chromium's commits) or stable is newer; a release needs every fix.
 - `Packages/CraCore` — models and decisions with no AppKit or Chromium (the sidebar model,
   settings and the other data-folder files, Air Traffic Control, live folder data, key chords,
   space themes, Arc theme import, the favorites grid), visible in every `Sources/Cra` file.
-  The layer rules are in [CLAUDE.md](../CLAUDE.md)
+  The layer rules are in [AGENTS.md](../AGENTS.md)
 - `Tests/` — the harnesses that compile production files against fakes, and the smoke test
 - `resources/` — app icon, brand PNGs, the ad and tracker blocklist with its licence notices
 - `scripts/` — build, release, CEF and test tooling; `scripts/clips` records release clips
@@ -135,9 +134,11 @@ the save panel.
 
 [testing.md](testing.md) has the rules, the layers, the gates and how to write a scenario.
 
-CI runs the same tests on every pull request and push to main (no CEF download), once, through
-`scripts/coverage.py` plus `scripts/lint.py`, and the smoke test on the app it builds. A change
-to Markdown or `docs/` alone runs nothing.
+Repository checks run on Linux for pull requests, merge groups and pushes to main.
+They lint the workflows and source, check the harness list, and verify the shipped-test lock.
+The Apple jobs run the coverage gates, build the macOS arm64 app and iPhone simulator app,
+and run a launch smoke test and a browser scenario. Documentation-only changes skip the
+Apple jobs on pull requests and pushes. The merge queue tests the combined tree.
 
 A harness that needs CraCore sources `scripts/harness-cracore.sh` and puts `"${CRACORE[@]}"` on
 its `swiftc` line instead of CraCore's files. CraCore is then built once as a library, with the
@@ -405,13 +406,10 @@ copy a bundle id starting with `dk.kildahl.cra.test.` (or another `dk.kildahl.cr
 `dk.kildahl.test.`, `app.crabrowser.` or `dev.cra.` id), quit it through its menu rather
 than killing it, and delete it when you're done.
 
-`scripts/clean-test-leftovers.sh` removes what's left: clones no process has open, the data
-of test bundle ids that aren't running, Claude Code scratchpads of this repo that haven't
-changed for a day, and LaunchServices entries of deleted Cra bundles. It never touches
-the installed Cra's ids, CraClip, a running app or anything changed in the last hour. Use
-`--dry-run` to see what it would do. In Claude Code it runs in the background at most every
-30 minutes as a Stop hook (`.claude/settings.json`), and the log of the last run is
-`$(getconf DARWIN_USER_TEMP_DIR)cra-clean-test-leftovers.log`.
+Run `scripts/clean-test-leftovers.sh --dry-run` to list unused code-sign clones, inactive
+test-bundle data and stale LaunchServices registrations. Run it without the flag to remove
+the listed leftovers. The cleanup protects the installed browser, CraClip, running apps,
+open files and recent changes.
 
 ## Scripting hooks
 
@@ -447,9 +445,9 @@ renders of them (so the multiply blends survive) used by `BrandMark`, and
 ## Releasing
 
 `scripts/release.sh` builds, signs with a Developer ID, notarizes, and packages a DMG and
-zip into `build/dist`, for Apple silicon and Intel. Pushing a `v*` tag runs the same through GitHub Actions and
+zip into `build/dist`, for Apple silicon. Pushing a `v*` tag runs the same through GitHub Actions and
 publishes a release. Releases with UI changes get short clips on the release notes first
-(`scripts/clips`, `.claude/skills/release-clips`). See [release.md](release.md) for the
+(`scripts/clips`, `.agents/skills/release-clips`). See [release.md](release.md) for the
 one-time certificate setup.
 
 ## MCP

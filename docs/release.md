@@ -1,6 +1,6 @@
-# Releasing Cra
+# Releasing weft
 
-Goal: a build that installs like any other Mac app. Download the DMG, drag Cra to
+Download the weft disk image on Apple silicon, drag weft to
 Applications, open it. No right-click, no warnings. That needs three things on top of
 the plain build: a Developer ID signature with the hardened runtime, Apple's
 notarization ticket stapled to the app and the DMG, and a packaged download.
@@ -16,12 +16,12 @@ Everything is scripted; the only manual part is obtaining the certificate once.
 2. **Developer ID Application certificate.** In Xcode → Settings → Accounts → Manage
    Certificates, add "Developer ID Application". Export it from Keychain Access as a
    `.p12` with a password. Note the identity string, for example
-   `Developer ID Application: Victor Kildahl (ABCDE12345)`:
+   `Developer ID Application: Example Name (ABCDE12345)`:
    `security find-identity -v -p codesigning`.
 3. **Notarization credentials.** Create an app-specific password at appleid.apple.com.
    Locally you can store it once: `xcrun notarytool store-credentials cra --apple-id
    you@example.com --team-id ABCDE12345` and then set `NOTARY_KEYCHAIN_PROFILE=cra`.
-4. **GitHub secrets** on `VictorKildahl/cra` (Settings → Secrets and variables → Actions):
+4. **GitHub secrets** on `zrr1999/weft` (Settings → Secrets and variables → Actions):
 
    | Secret | Value |
    |---|---|
@@ -34,40 +34,33 @@ Everything is scripted; the only manual part is obtaining the certificate once.
    | `MACOS_PROVISIONING_PROFILE` | optional, for passkeys (see [Passkeys](#passkeys)) |
    | `CRA_GOOGLE_API_KEY` | optional, for Safe Browsing (see [Safe Browsing](#safe-browsing)) |
 
-Until these exist the Release workflow still runs: it publishes an ad-hoc build as a
-regular release (pre-releases are invisible to `releases/latest`) with the install
-steps in `.github/release-notes-unsigned.md`.
+Before the fork's first release, set `SUPublicEDKey` in `resources/Info.plist` to the
+fork's Sparkle public key and configure the matching `SPARKLE_PRIVATE_KEY` secret.
+The Apple signing credentials
+enable notarization. With ad-hoc signing, the release includes the manual installation
+steps in [.github/release-notes-unsigned.md](../.github/release-notes-unsigned.md).
 
-## Installing unsigned builds
+## Installing
 
-Gatekeeper only checks files carrying the quarantine flag, which browsers set and curl
-does not. So the friction-free path for an ad-hoc build is `scripts/install.sh`, run as
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/VictorKildahl/cra/main/scripts/install.sh | bash
-```
-
-It downloads `releases/latest/download/Cra.zip`, replaces the app in `/Applications`
-(or `~/Applications`), quitting a running Cra first, and opens it. Rerunning it updates.
-
-The DMG path needs one manual approval: open Cra, click Done on the "could not verify"
-dialog, then System Settings → Privacy & Security → Open Anyway. Right-click → Open no
-longer bypasses Gatekeeper since macOS 15. The README, release notes and the website's
-download page all carry both paths; keep them in step.
+On Apple silicon with macOS 14 or later, open `weft.dmg` from the fork's GitHub release
+and drag weft to Applications. The standalone installer downloads `weft.zip` from the
+same release and checks the architecture before replacing an installation.
 
 ## Cutting a release
 
 Run the manual checks in [release-checklist.md](release-checklist.md) for every area the
 release touched first.
 
+Pick an unused version tag for the fork. The first published weft app supplies
+both update channels. Until `scripts/promote.sh` pins a version in `scripts/stable-version`,
+release builds use the GitHub CLI to find that first published app and carry its signed Stable item forward.
+
 ```sh
 # 1. Tag and push first. The Release workflow builds, signs, notarizes, packages and publishes.
-git tag v0.1.0
-git push origin v0.1.0
-# 2. While it runs (Apple's notary queue is the slow part): record the clips and write the
-#    release's entry in the website's src/content/releases.ts.
-# 3. Once the release is live: push the website, set the GitHub notes, close the issues, and check
-#    that check-ins from it reach Phantom's "Cra installs" site (release-checklist.md, "Install count").
+git tag "v${CRA_VERSION:?set CRA_VERSION to the new version}"
+git push origin "v$CRA_VERSION"
+# 2. While it runs, prepare release notes and any UI clips for weft.
+# 3. Verify the published assets and checksums on the fork's Releases page.
 ```
 
 While Apple notarizes, `release.sh` runs the web features (`scripts/scenario.sh web-features`: file pickers,
@@ -75,12 +68,12 @@ print, dialogs, prompts, choosers) on the release's own build, and stops the rel
 ([web-features.md](web-features.md)). The result goes into the release as `web-features-arm64.txt`;
 `scripts/promote.sh` makes only a release whose file says `result: passed` Stable.
 
-Clips come after the tag, not before: the build and Apple's check run while they're recorded. The
-clip hook checks the website push, not the tag (see "Clips in the release notes").
+Record release clips from the tagged build while notarization runs. Check the notes in
+the website checkout before publishing them (see “Clips in the release notes”).
 
 ### Notarization
 
-Each CPU is notarized twice (`scripts/notarize-dist.sh`): `release.sh` packages the signed app into its DMG,
+The Apple silicon distribution is notarized twice (`scripts/notarize-dist.sh`): `release.sh` packages the signed app into its DMG,
 `scripts/notarize.sh` submits that DMG, whose ticket covers the app inside, and staples the app; then `package.sh`
 packs the DMG again with the stapled app, and that DMG is submitted and stapled in turn. So the app inside the
 DMG carries its own ticket and opens offline on its first launch (GitHub #720: until 0.1.54 only the DMG and the
@@ -88,7 +81,7 @@ update zip had one). `release.sh` stops unless the DMG and the app in it are bot
 app. Apple usually answers in minutes; on 17 Nov 2026 it took 52, so each wait is up to 2 hours.
 
 A run that stops while Apple is still checking keeps its work. `notarize.sh` writes the
-submission id next to the DMG (`Cra.dmg.submission`) as soon as Apple has it (a stapled app in the kept files means
+submission id next to the DMG (`weft.dmg.submission`) as soon as Apple has it (a stapled app in the kept files means
 it is the second DMG's); when a build job
 fails or is cancelled, the workflow uploads the signed app, the DMG and the id
 (`scripts/keep-pending.sh`, artifact `pending-<version>-<arch>`). Rerun the failed job
@@ -102,9 +95,9 @@ Credentials, the first that is set: `NOTARY_KEYCHAIN_PROFILE`; an App Store Conn
 app-specific password. Prefer the API key, with the Developer role only: an app-specific
 password can be revoked and an Apple ID locked, which stopped 0.1.47's rerun with HTTP 401.
 
-### Sponsors in the release notes
+### Upstream Cra website notes
 
-Before writing the notes, run `scripts/sponsors.py`. It reads the GitHub Sponsors tiers and
+For an upstream Cra website release, `scripts/sponsors.py` reads its GitHub Sponsors tiers and
 lists who the tiers promise a name in these notes (one-time sponsors since the last tag,
 monthly sponsors as often as their tier says: $3 once when they join, $5 once a year, $15 twice a year, $30 every
 quarter, $60 every release, and again after a sponsor raises their monthly amount), and
@@ -129,7 +122,7 @@ so the release page shows their avatar next to the thank-you.
 When a release changes something you can see (UI, animations, dragging), give its
 highlight a short clip. `scripts/clips/` records one from a test copy of Cra (CraClip, own
 data folder, the website's demo profile) at 120 fps with a pointer that glides like a hand;
-the `release-clips` skill in `.claude/skills/` has the steps. Then encode it from the
+the `release-clips` skill in `.agents/skills/` has the steps. Then encode it from the
 website repo:
 
 ```sh
@@ -144,53 +137,32 @@ while they're on screen. Keep them under ~8 s and ~2 MB.
 Every clip is the whole clip window (1100 x 700 pt, encoded 1520 x 967): the release page
 shows clips on an 11:7 stage of that shape, and a sidebar crop or a strip shrinks to a sliver
 on it. The encoder refuses other shapes (landscape 1.5-1.65:1, at least 1400 px wide,
-density 2), the website build fails on them for releases after 0.1.37
-(`src/content/release-media-rules.ts`), and the hook below blocks the tag.
+density 2). If you prepare a release website, run
+`scripts/clips/check-release-media.sh /path/to/website` to check the newest entry in
+`src/content/releases.ts` against the browser tags. A visible change in `Sources/Cra/UI`
+needs a highlight with `media` or a `// no clip: <reason>` comment.
 
-A Claude Code hook (`.claude/settings.json` → `scripts/clips/check-release-media.sh`) blocks
-pushing the website when its newest release changed `Sources/Cra/UI` since the previous tag and
-the release's entry has no `media`. If there is nothing to film, add `// no clip: <reason>` to
-the entry. The tag isn't held up: record the clips while the Release workflow runs.
-
-Every release ships both CPUs. The workflow builds Apple silicon and Intel in two parallel
-jobs on the same Apple silicon runner (Intel is cross-compiled) and a third job publishes:
-
-| Apple silicon | Intel |
-|---|---|
-| `Cra.dmg` | `Cra-Intel.dmg` |
-| `Cra.zip` | `Cra-Intel.zip` |
-| `appcast.xml` | `appcast-intel.xml` |
-
-plus one `SHA256SUMS.txt` for all four archives. The names carry no version so
-`releases/latest/download/Cra.dmg` always resolves; the website's download buttons and
-`scripts/install.sh` (which picks the zip by CPU) rely on that.
+The macOS release contains `weft.dmg`, `weft.zip`, `appcast.xml` and
+`appcast-stable.xml` for Apple silicon. `SHA256SUMS.txt` covers the disk image and zip.
+The job that publishes a tag verifies those checksums.
 
 ## Locally
 
 ```sh
 CRA_VERSION=0.1.0 \
-CRA_SIGN_IDENTITY="Developer ID Application: Victor Kildahl (ABCDE12345)" \
+CRA_SIGN_IDENTITY="Developer ID Application: Example Name (ABCDE12345)" \
 NOTARY_KEYCHAIN_PROFILE=cra \
 scripts/release.sh
 ```
 
-`scripts/release.sh` does this once per CPU (`CRA_ARCHS`, default `arm64 x86_64`): it runs
-`build.sh` (sign, innermost first, with the helper entitlements), runs `package.sh` (zip, DMG with an
-Applications link, checksums), notarizes the DMG and staples the app, packs the DMG again with the stapled
-app and notarizes and staples that (`notarize-dist.sh`), checks both tickets and `spctl` and writes that CPU's
-appcast. Both CPUs share one
-build number. Without `CRA_SIGN_IDENTITY` it produces an ad-hoc build and skips notarization.
-
-`CRA_ARCH=x86_64 scripts/build.sh` builds the other CPU on its own: the host CPU keeps
-`vendor/engine` and `build/Cra.app`, the other one gets `vendor/engine-<arch>` (that CPU's
-engine from `scripts/fetch-engine.sh`, read by `Package.swift` through
-`CRA_ENGINE_FRAMEWORKS`), `build/swiftpm-engine-<arch>` and `build/<arch>/Cra.app`. `build.sh` stops if any executable in the bundle lacks that CPU's
-code. An Intel build runs on Apple silicon under Rosetta, which is enough for a launch
-check; Intel-only problems still need a real Intel Mac.
+The build signs the app from the innermost helper out. Packaging produces the zip and
+disk image. With Apple signing credentials, notarization first covers the app, then the
+disk image containing the stapled app. The release checks both tickets and writes the
+Sparkle feeds. The local build product is `build/weft.app`.
 
 ## The DMG window
 
-Opening `Cra.dmg` shows a drag-to-install window modelled on Dia's installer (decoded from
+Opening `weft.dmg` shows a drag-to-install window modelled on Dia's installer (decoded from
 its `.DS_Store`): 800×400 pt, no toolbar or sidebar, 212 pt icons with Cra at (190, 180)
 and Applications at (610, 180), and a background with the install line and a chevron
 between them. `scripts/package.sh` builds it with [dmgbuild](https://github.com/dmgbuild/dmgbuild),
@@ -315,22 +287,21 @@ a patch to its update and full-hash protocol.
 
 Cra updates itself the way Arc does, with [Sparkle 2](https://sparkle-project.org)
 (`scripts/fetch-sparkle.sh` puts a pinned, checksummed release in `vendor/sparkle`). Every
-8 hours it reads `releases/latest/download/appcast.xml`, downloads a newer `Cra.zip` in
+8 hours it reads `releases/latest/download/appcast.xml`, downloads a newer `weft.zip` in
 the background, installs it when Cra quits, or restarts into it by itself once the user
 is away. Cra menu ▸ Check for Updates… and Settings ▸ Advanced ▸ "Automatically update Cra"
 are the controls. Details and Arc's original are in `docs/arc-reverse-engineering.md`
 ("Software updates").
 
-- **Signing key.** Updates are accepted only when `Cra.zip` carries an EdDSA signature
-  matching `SUPublicEDKey` in `resources/Info.plist`. The private key is in the login
-  keychain of the Mac that made it (`vendor/sparkle/bin/generate_keys --account cra`,
-  made 26 Oct 2026) and in the `SPARKLE_PRIVATE_KEY` secret. Back it up
+- **Signing key.** Updates are accepted only when `weft.zip` carries an EdDSA signature
+  matching `SUPublicEDKey` in `resources/Info.plist`. Generate the pair in the signing
+  Mac's login keychain with `vendor/sparkle/bin/generate_keys --account cra` and
+  configure the private key in the `SPARKLE_PRIVATE_KEY` secret. Back it up
   (`generate_keys --account cra -x <file>`): without it, installed copies can never be
   updated again.
 - **Appcast.** `scripts/release.sh` ends with `scripts/appcast.sh`, which signs the final
-  `Cra.zip` and writes `build/dist/appcast.xml`; the workflow uploads it with the other
-  assets. Each archive holds one CPU's app, so Intel copies have their own feed:
-  `build.sh` points their `SUFeedURL` at `appcast-intel.xml`, which signs `Cra-Intel.zip`. `CRA_RELEASE_NOTES=<file.html>` adds release notes to the update window.
+  `weft.zip` and writes `build/dist/appcast.xml`; the workflow uploads it with the other
+  assets. The arm64 update archive is `weft.zip`. `CRA_RELEASE_NOTES=<file.html>` adds release notes to the update window.
 - **Version numbers.** Sparkle compares `CFBundleVersion`, the build number `build.sh`
   takes from the clock, so every release is newer than the last.
 - **Dev builds** have no feed (`build.sh` drops `SUFeedURL` unless `CRA_RELEASE=1`), so they
@@ -341,12 +312,12 @@ are the controls. Details and Arc's original are in `docs/arc-reverse-engineerin
 
 ### Channels: New and Stable
 
-Since GitHub #476 (17 Nov 2026) a release reaches New the day it ships and Stable once Victor promotes it, so a
-release that breaks something can be left behind. Settings ▸ Advanced ▸ "Update channel" picks one per Mac (user
-default `updateChannel`, CraCore `UpdateChannel`); a Mac starts on New. Stable is `scripts/stable-version`.
+The New channel follows each published release. Stable holds the first weft release until
+a maintainer selects another with `scripts/promote.sh`. Settings ▸ Advanced ▸ "Update channel"
+stores the choice per Mac (`updateChannel`, CraCore `UpdateChannel`), initially New.
 
-- **Feeds.** Every release carries, per CPU, `appcast.xml` (what every Cra reads, and New: the newest release, then
-  the Stable one) and `appcast-stable.xml` (Stable alone; `-intel` names for Intel). `scripts/appcast-feeds.py` writes
+- **Feeds.** Every release carries `appcast.xml` (what every Cra reads, and New: the newest release, then
+  the Stable one) and `appcast-stable.xml` (Stable alone). `scripts/appcast-feeds.py` writes
   both; `scripts/release.sh` fetches the Stable release's own appcast so its signed item is copied unchanged.
 - **CEF and the engine.** The newest release in `appcast.xml` carries
   `<sparkle:minimumUpdateVersion>202611161309</…>` (Cra 0.1.44, the first on Chrome's engine). Every Cra since 0.1.2
@@ -361,7 +332,7 @@ default `updateChannel`, CraCore `UpdateChannel`); a Mac starts on New. Stable i
   to `scripts/feed-counts.tsv` (`scripts/feed-counts.sh <tag>`), committed with `stable-version`. The promotions of
   17 Nov (onto 0.1.45) and 18 Nov (onto 0.1.49) ran before this and lost theirs.
 - **Going back.** Sparkle never installs an older version: a Mac switched to Stable stays where it is until Stable
-  passes it, and Settings offers Stable's disk image (`Cra.dmg` beside its `Cra.zip`) to install it now. An engine
+  passes it, and Settings offers Stable's disk image (`weft.dmg` beside its `weft.zip`) to install it now. An engine
   profile opens on Cra 0.1.43 (CEF) with its cookies and tab history (Migration scenarios run in reverse, 17 Nov).
   An update a Mac already downloaded from New still installs when it quits.
 - **Tests.** `scripts/test-update-channels.sh` (in `scripts/test.sh`) serves the fixture feeds and asks the vendored
@@ -373,29 +344,26 @@ default `updateChannel`, CraCore `UpdateChannel`); a Mac starts on New. Stable i
 
 Cra runs on Chrome's own framework with Cra's layer, patches and branding built in: the engine
 ([chromium-engine.md](chromium-engine.md)). `scripts/build-chromium.sh` builds it from a Chrome stable tag
-(`CHROMIUM_TAG`, `CRA_ARCH=arm64|x64`; ~45 GB for the checkout, 2–4 h a CPU on the M2 Max, official build with
+(`CHROMIUM_TAG`, Apple silicon; ~45 GB for the checkout, 2–4 h on the M2 Max, official build with
 ThinLTO and PGO, H.264/AAC), after `engine/chromium/apply.sh` puts the layer, the hooks, Cra's patches,
-ungoogled-chromium's and the branding in the tree. Publish both CPUs into one pre-release:
+ungoogled-chromium's and the branding in the tree. Publish the arm64 engine into a pre-release:
 
     scripts/publish-engine.sh                      # Apple silicon asset (engine-<version>-<n>)
-    ENGINE_CPU=x64 scripts/publish-engine.sh       # Intel asset, same release
 
-`scripts/fetch-engine.sh` pins `ENGINE_VERSION` and `ENGINE_RELEASE`; bump the `-<n>` suffix to publish a changed
+The initial engine pin comes from upstream Cra. When publishing an engine for weft, set
+`ENGINE_REPO` in `scripts/fetch-engine.sh` to the fork alongside `ENGINE_VERSION` and `ENGINE_RELEASE`. Bump the `-<n>` suffix to publish a changed
 build of the same Chrome version.
 
-**A release ships an engine with every Chrome security fix.** Pushing a `vX.Y.Z` tag from Claude Code runs
-`scripts/check-cef-release-hook.sh` (the CEF-era name), which stops the push when `ENGINE_VERSION` lacks a security
-fix Chrome stable has shipped or the stable Mac build Google serves is newer, or when the pinned release lacks the
-arm64 or the Intel archive. The check reads each CVE in the Chrome Releases posts and looks for its bug in
-Chromium's commits, so an engine on a newer Beta branch is checked too (on 159.0.8154.13 Beta, the old number
-check missed 158's critical CVE-2026-134401). `.github/workflows/engine-updates.yml` runs it hourly and opens an
-issue naming the CVEs and the build to move to; `release.sh` checks again (`scripts/check-engine-update.sh --check`). `CRA_ALLOW_OLD_ENGINE=1`
-ships the pinned engine anyway, for an urgent fix while the new one builds; in CI that's the repository variable
-`CRA_ALLOW_OLD_ENGINE` = `1`, deleted after the release.
+The release build runs `scripts/check-engine-update.sh --check` and fetches the pinned
+arm64 engine before packaging. The hourly [engine check](../.github/workflows/ce-engine-updates.yml)
+also compares the pin with Chrome stable and records the result in Actions. If this
+repository enables Issues, it opens or updates a tracking issue here. Set
+`CRA_ALLOW_OLD_ENGINE=1` for an urgent release with an older engine and record the reason
+in the release notes.
 
 To move to a new Chrome stable: `CHROMIUM_TAG=<version> scripts/build-chromium.sh sync`, then `apply`; a patch
 that no longer applies is rebased in `engine/chromium/patches` (`apply.sh` names it), then `gen` and `build` for
-each CPU, the scenarios on the new build (`scripts/scenario.sh web-features` first), `publish-engine.sh` and the new
+arm64, the scenarios on the new build (`scripts/scenario.sh web-features` first), `publish-engine.sh` and the new
 pin. `build-chromium.sh apply` and `publish-engine.sh` stop when the new Chrome has a page hook
 (`WebContentsDelegate` method) that `Tests/web-features.tsv` doesn't map ([web-features.md](web-features.md)).
 
@@ -404,29 +372,5 @@ pin. `build-chromium.sh apply` and `publish-engine.sh` stop when the new Chrome 
 
 ## Homebrew
 
-```sh
-brew install --cask victorkildahl/tap/cra
-```
-
-The cask lives in [VictorKildahl/homebrew-tap](https://github.com/VictorKildahl/homebrew-tap)
-(`Casks/cra.rb`). It installs `Cra.dmg` or `Cra-Intel.dmg` from the tagged release, so it
-depends on the asset names in [Cutting a release](#cutting-a-release) and on
-`SHA256SUMS.txt` listing both DMGs. Naming the tap in full makes Homebrew trust it, so
-there's no `brew trust` step.
-
-A release needs nothing extra. The tap's `bump-cra.yml` runs every hour, and when
-`releases/latest` has a newer tag it reads that release's `SHA256SUMS.txt`, rewrites the
-version and both checksums and commits. Run it at once with
-`gh workflow run bump-cra.yml -R VictorKildahl/homebrew-tap`. The cask says
-`auto_updates true`, so `brew upgrade` leaves installed copies to Sparkle. Check a cask edit
-with `brew style` and `brew audit --cask --strict --online victorkildahl/tap/cra`.
-
-Someone who installed from the DMG first gets "there is already an App at
-'/Applications/Cra.app'"; `--adopt` takes that copy over when it's the same version.
-
-**Homebrew's own list.** `brew install --cask cra` needs the cask in
-[Homebrew/homebrew-cask](https://github.com/Homebrew/homebrew-cask). Its audit
-(`brew audit --cask --new --online`) wants the repository to be 30 days old, which
-VictorKildahl/cra is from 23 November 2026. It meets the star bar for a cask its own author
-sends (225). Once that's merged, Homebrew's autobump follows the `livecheck` block, the
-tap's workflow can go, and the docs switch to `brew install --cask cra`.
+The existing `victorkildahl/tap/cra` cask distributes upstream Cra. Use the GitHub release
+of weft to install this fork.

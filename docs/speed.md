@@ -140,7 +140,7 @@ Chromium output in out/Chrome_arm64, 12 GB, can go first).
 CEF skipped 157: its master went from 156 to 158 (158.0.8127.0, 4 Nov 2026) and only 156 has a
 release branch (8078). The daily CEF update check opens the issue when a stable 158 branch exists;
 take it with `scripts/update-cef.sh` as soon as it does, and measure the page processes against 156.
-Every engine round also needs the Intel build ([release.md](release.md)).
+Build and measure the arm64 engine used by the release ([release.md](release.md)).
 
 ### Measured before deciding on 3: plain Chromium from the same tree (13 Nov 2026)
 

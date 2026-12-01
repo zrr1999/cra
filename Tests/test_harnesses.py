@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The test-*.sh loops (scripts/coverage.py and nightly.yml's sanitizer job) run only harnesses: every script they pick up
+"""The test-*.sh loops (scripts/coverage.py and ce-nightly.yml's sanitizer job) run only harnesses: every script they pick up
 is a suite in scripts/test.sh, and the two copies of the skip list agree."""
 import importlib.util
 from pathlib import Path
@@ -40,11 +40,11 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(stale, [], "scripts/coverage.py's SERIAL or FIRST names scripts it doesn't run as harnesses")
 
     def test_the_nightly_skip_list_is_coverage_pys(self):
-        nightly = (ROOT / ".github/workflows/nightly.yml").read_text()
+        nightly = (ROOT / ".github/workflows/ce-nightly.yml").read_text()
         skip = re.search(r'case "\$t" in (\S+)\) continue', nightly)
-        self.assertIsNotNone(skip, "nightly.yml: no `case \"$t\" in ...) continue` line in the harness loop")
+        self.assertIsNotNone(skip, "ce-nightly.yml: no `case \"$t\" in ...) continue` line in the harness loop")
         self.assertEqual(set(skip.group(1).split("|")), coverage.NOT_HARNESSES,
-                         "nightly.yml's harness loop skips other files than scripts/coverage.py's NOT_HARNESSES")
+                         "ce-nightly.yml's harness loop skips other files than scripts/coverage.py's NOT_HARNESSES")
 
 
 if __name__ == "__main__":

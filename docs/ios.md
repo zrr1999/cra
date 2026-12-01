@@ -18,7 +18,7 @@ it was learned is in [arc-search-reference.md](arc-search-reference.md).
 - `Packages/CraCore/Sources/CraCore/Mobile` — the app's decisions and its measured layout:
   `MobileChrome` (search sheet and bottom bar), `MobileTabCarousel` (the tab switcher's
   cards), `MobileSuggestions`, `MobileTabs` (tabs, archive), `MobileSettings`. The layer
-  rules in [CLAUDE.md](../CLAUDE.md) apply as on the Mac: a decision that needs no view goes
+  rules in [AGENTS.md](../AGENTS.md) apply as on the Mac: a decision that needs no view goes
   in CraCore with a test, and CraCore never imports UIKit.
 
 The app shares CraCore with the Mac app (search engines, typed-address rules, cookie-banner
@@ -37,7 +37,7 @@ The bundle identifier is `dk.kildahl.cra`, the Mac app's, so both can use the iC
     scripts/ios.sh open                      # show the Simulator window
     swift test --package-path Packages/CraCore --filter Mobile   # the decisions, on the Mac
 
-The simulator boots without a window. `CRA_IOS_SIM` picks the device ("Cra iPhone 17" by
+The simulator builds for arm64 on Apple silicon and boots without a window. `CRA_IOS_SIM` picks the device ("Cra iPhone 17" by
 default, created when missing). Xcode only builds for iOS when the iOS platform matching its
 SDK is installed: `xcodebuild -downloadPlatform iOS`.
 

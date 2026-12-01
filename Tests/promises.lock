@@ -1131,7 +1131,7 @@
 #537   iOS/CraUITests/BrowserTests.swift::testFlickingUpBesideTheTabButtonStillSwitches  226529ee3234
 #537   iOS/CraUITests/BrowserTests.swift::testFlickingUpFromTheBarsTopEdgeStillSwitches  ebc58fbb310d
 #537   iOS/CraUITests/BrowserTests.swift::testFlickingUpFromTheTabButtonTogglesTheTwoLatestTabs  beca2ff39551
-#538   Packages/CraCore/Tests/CraCoreTests/AppleIntelligenceStatusTests.swift::appleSiliconMacWithoutTheModelIsNotToldItNeedsAppleSilicon  bb6a933de6bf
+#538   Packages/CraCore/Tests/CraCoreTests/AppleIntelligenceStatusTests.swift::appleSiliconMacWithoutTheModelIsNotToldItNeedsAppleSilicon  d3ff5edccc14
 #539   Tests/Scenarios/little-window-screenshot-pick.scenario  a4df2e9bd27b
 #540   Packages/CraCore/Tests/CraCoreTests/ToolbarAutoHideTests.swift::aPageInFullScreenHasNoBar  a35e4af16d57
 #540   Tests/Scenarios/little-window-fullscreen-bar.scenario  68c2b18c5237

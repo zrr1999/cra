@@ -24,7 +24,7 @@ Commands for each piece are in [development.md](development.md#tests).
    becomes a line in [release-checklist.md](release-checklist.md).
    The same goes for everything built and everything reported: a new feature (Mac or iPhone,
    asked for or not) ships with tests that pin it, and a report that turns out not to be a bug
-   still gets the test that proves the behaviour, tagged with its issue (CLAUDE.md rule 7).
+   still gets the test that proves the behaviour, tagged with its issue (AGENTS.md rule 7).
 6. **Never assert on a fake's bookkeeping alone.** A test whose only check is "the fake
    recorded a call" tests the fake.
 7. **A flaky test is rewritten on the clock or deleted**, never retried or given a sleep.
@@ -37,8 +37,7 @@ Commands for each piece are in [development.md](development.md#tests).
 8. **What a closed issue shipped is pinned.** The test that proves an issue's fix carries
    `.bug("https://github.com/VictorKildahl/cra/issues/<n>")` (`// promise: #<n>` above a harness
    func or an iPhone UI test in iOS/CraUITests), and `Tests/promises.lock` holds a
-   hash of each such test (`scripts/promises.py`, run by `scripts/test.sh` and by a hook before
-   every `git push`). Changing, renaming or deleting one fails until `scripts/promises.py --update`;
+   hash of each such test (`scripts/promises.py`, run by `scripts/test.sh` and the CI repository checks). Changing, renaming or deleting one fails until `scripts/promises.py --update`;
    do that only when the issue's behaviour is meant to change, say why in the commit and tell the
    reporter. 0.1.30 rewrote the #155 test together with the change that broke it, and nothing
    failed until the reporter wrote back.
@@ -66,7 +65,7 @@ no page content), so it checks geometry, ink and fills.
 
 ## Gates and budgets
 
-- **Changed lines under test ≥ 70 %** (`scripts/coverage.py`, posted on the PR). Of the lines a
+- **Changed lines under test ≥ 70 %** (`scripts/coverage.py`, shown in the Tests job summary). Of the lines a
   PR adds or changes in files a harness compiles, at least 70 % must run. Changed files no
   harness compiles (views, CEF glue) are listed, not counted.
 - **CraCore ≥ 85 % of lines.** There is no target for the whole repo: one would be met by
@@ -109,7 +108,7 @@ a finding fails, and when one loses a finding the baseline comes down
   `observeChanges(of:apply:)`. A struct copied out before the closure is never tracked.
 - `importer-without-fixture`: an `…Importer` with no profile under `Tests/Fixtures`.
 - `core-platform-import`: `Packages/CraCore` importing AppKit, Cocoa, SwiftUI, UIKit or CraCEF
-  ([CLAUDE.md](../CLAUDE.md) has the layers).
+  ([AGENTS.md](../AGENTS.md) has the layers).
 - `perf-no-network`: networking under either Perf folder. The performance recorder never sends
   anything ([performance.md](performance.md)).
 - `perf-boundary`: the recorder reached from a file outside its list, or `CraCEF` imported in
@@ -190,7 +189,7 @@ compare that view with Arc 1:1 on screen, and put both in the PR.
 
 ## Nightly
 
-`.github/workflows/nightly.yml`: every scenario on both backdrop paths, the harnesses under
+`.github/workflows/ce-nightly.yml`: every scenario on both backdrop paths, the harnesses under
 AddressSanitizer, ThreadSanitizer and UBSan (`CRA_TEST_SWIFTC_FLAGS`), 400 000 fuzzed inputs
 (`scripts/fuzz.sh`), and on Mondays mutation testing. Xcode's toolchain has no libFuzzer on
 macOS, so the fuzzer mutates the fixtures itself with a fixed seed; a crash leaves its input

@@ -16,6 +16,7 @@ suite() {
 
 suite "CraCore" swift test --package-path Packages/CraCore
 suite "Shipped-issue tests" scripts/promises.py
+suite "Apple silicon installer and build targets" python3 Tests/test_macos_architecture.py
 suite "Shipped-issue lock" python3 Tests/test_promises.py
 suite "Engine element checks" python3 Tests/test_element_checks.py
 suite "Chromium filter worker and loader" Tests/test-filter-worker.sh

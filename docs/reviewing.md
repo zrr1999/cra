@@ -2,7 +2,7 @@
 
 What a review of a change to Cra checks, in the order to check it, and what decides whether it
 gets in. It applies to contributors' PRs and to our own work alike. The rules come from
-[CONTRIBUTING.md](../CONTRIBUTING.md), [CLAUDE.md](../CLAUDE.md) (the layers) and
+[CONTRIBUTING.md](../CONTRIBUTING.md), [AGENTS.md](../AGENTS.md) (the layers) and
 [testing.md](testing.md). This page says how to check them.
 
 A review ends with one of four verdicts: **merge**, **merge with a fixup** (we push the small
@@ -80,7 +80,7 @@ spent on six space swipes went from about 1900 ms to 440 ms. Keep it that way.
 
 ## 4. Code
 
-- **Layers ([CLAUDE.md](../CLAUDE.md)).** Decisions with no window or page go in CraCore with a
+- **Layers ([AGENTS.md](../AGENTS.md)).** Decisions with no window or page go in CraCore with a
   test; a type that needs AppKit for part of its job is split; a decoder reads only its own
   file; CraCore never imports AppKit (lint: `core-platform-import`). A PR that touches one of
   the "known exceptions" may move that piece; it doesn't have to.

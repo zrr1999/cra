@@ -8,12 +8,8 @@
 #                               adds the passkey entitlements the profile grants
 #   CRA_INSTALL_DIR=<dir> scripts/build.sh
 #                               also copies the app to <dir>/weft.app
-#   CRA_ARCH=x86_64 scripts/build.sh
-#                               builds for the other CPU (arm64 or x86_64) into
-#                               build/<arch>/weft.app, with that CPU's engine in
-#                               vendor/engine-<arch> and SwiftPM's files in build/swiftpm-<arch>
 # Cra runs on Chrome's own framework with Cra's layer (docs/chromium-engine.md), the engine
-# scripts/fetch-engine.sh downloads into vendor/engine (vendor/engine-<arch> for the other CPU).
+# scripts/fetch-engine.sh downloads into vendor/engine.
 #   CRA_ENGINE_OUT=~/chromium.noindex/src/out/Cra_arm64 scripts/build.sh
 #                               takes the engine from a local scripts/build-chromium.sh build instead
 #   CRA_ENGINE=cef scripts/build.sh
@@ -29,46 +25,29 @@ CONFIG="${1:-release}"
 VERSION="${CRA_VERSION:-0.0.0-dev}"
 BUILD_NUMBER="${CRA_BUILD:-$(date +%Y%m%d%H%M)}"
 
-# The host CPU keeps the usual paths; the other one gets its own engine, SwiftPM folder and
-# app, so building it never replaces vendor/engine (worktrees share it) or build/weft.app.
-# scripts/release.sh finds the app with the same rule.
-ARCH="${CRA_ARCH:-$(uname -m)}"
-case "$ARCH" in
-  arm64)  CEF_PLATFORM=macosarm64 ;;
-  x86_64) CEF_PLATFORM=macosx64 ;;
-  *) echo "CRA_ARCH must be arm64 or x86_64, not $ARCH" >&2; exit 1 ;;
-esac
-if [ "$ARCH" = "$(uname -m)" ]; then
-  CEF_DIR=vendor/cef
-  FINAL_APP="$ROOT/build/weft.app"
-  SWIFT_ARGS=(-c "$CONFIG")
-else
-  CEF_DIR="vendor/cef-$ARCH"
-  FINAL_APP="$ROOT/build/$ARCH/weft.app"
-  SWIFT_ARGS=(-c "$CONFIG" --arch "$ARCH" --scratch-path "$ROOT/build/swiftpm-$ARCH")
-  export CRA_CEF_DIR="$ROOT/$CEF_DIR"  # read by Package.swift
-fi
+scripts/require-arm64.sh
+CEF_DIR=vendor/cef
+FINAL_APP="$ROOT/build/weft.app"
+SWIFT_ARGS=(-c "$CONFIG" --arch arm64)
 ENGINE="${CRA_ENGINE:-chromium}"
 EXE=Cra
 if [ "$ENGINE" = chromium ]; then
-  ENGINE_CPU=$([ "$ARCH" = x86_64 ] && echo x64 || echo arm64)
   if [ -n "${CRA_ENGINE_OUT:-}" ]; then
     FRAMEWORKS="$CRA_ENGINE_OUT/Cra.app/Contents/Frameworks"
   else
-    ENGINE_DIR="vendor/engine$([ "$ARCH" = "$(uname -m)" ] || echo "-$ARCH")"
-    ENGINE_DIR="$ENGINE_DIR" ENGINE_CPU="$ENGINE_CPU" scripts/fetch-engine.sh
-    FRAMEWORKS="$ROOT/$ENGINE_DIR"
+    ENGINE_DIR=vendor/engine scripts/fetch-engine.sh
+    FRAMEWORKS="$ROOT/vendor/engine"
   fi
   export CRA_ENGINE=chromium CRA_ENGINE_FRAMEWORKS="$FRAMEWORKS"  # read by Package.swift
   [ -d "$CRA_ENGINE_FRAMEWORKS/Cra Framework.framework" ] || { echo "No engine in $FRAMEWORKS" >&2; exit 1; }
   # Its own SwiftPM folder: Package.swift differs between the engines.
-  SWIFT_ARGS=(-c "$CONFIG" --arch "$ARCH" --scratch-path "$ROOT/build/swiftpm-engine-$ARCH")
+  SWIFT_ARGS=(-c "$CONFIG" --arch arm64 --scratch-path "$ROOT/build/swiftpm-engine-arm64")
   if [ "${CRA_ENGINE_TEST:-}" = 1 ]; then
-    FINAL_APP="$ROOT/build/engine$([ "$ARCH" = "$(uname -m)" ] || echo "-$ARCH")/weft.app"
+    FINAL_APP="$ROOT/build/engine/weft.app"
     EXE=CraEngine
   fi
 else
-  CEF_DIR="$CEF_DIR" CEF_ARCH="$CEF_PLATFORM" scripts/fetch-cef.sh
+  CEF_DIR="$CEF_DIR" scripts/fetch-cef.sh
 fi
 scripts/fetch-sparkle.sh
 
@@ -94,9 +73,7 @@ sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NUMBER/" resources/Info.
 # so run such a build with CRA_DATA_DIR.
 [ -n "${CRA_BUNDLE_ID:-}" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $CRA_BUNDLE_ID" "$APP/Contents/Info.plist"
 # Only release builds (scripts/release.sh) check the update feed; a dev build would
-# otherwise replace itself with the latest release. Intel copies have their own feed,
-# since each update archive holds one CPU's app (scripts/appcast.sh).
-[ "$ARCH" = x86_64 ] && /usr/libexec/PlistBuddy -c "Set :SUFeedURL https://github.com/zrr1999/weft/releases/latest/download/appcast-intel.xml" "$APP/Contents/Info.plist"
+# otherwise replace itself with the latest release.
 [ "${CRA_RELEASE:-}" = 1 ] || /usr/libexec/PlistBuddy -c "Delete :SUFeedURL" "$APP/Contents/Info.plist"
 # Google API key for Safe Browsing (docs/release.md); CraCEF hands it to Chromium.
 [ -n "${CRA_GOOGLE_API_KEY:-}" ] && /usr/libexec/PlistBuddy -c "Add :CraGoogleAPIKey string $CRA_GOOGLE_API_KEY" "$APP/Contents/Info.plist"
@@ -181,7 +158,7 @@ for exe in "$APP/Contents/MacOS/$EXE" "$APP/Contents/MacOS/CraPluginHost" "$APP"
            "$APP/Contents/Frameworks/$FW_NAME.framework/$FW_NAME" \
            "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle"; do
   [ -e "$exe" ] || continue
-  lipo "$exe" -verify_arch "$ARCH" || { echo "$exe has no $ARCH code: $(lipo -archs "$exe")" >&2; exit 1; }
+  lipo "$exe" -verify_arch arm64 || { echo "$exe has no arm64 code: $(lipo -archs "$exe")" >&2; exit 1; }
 done
 # Cra's own binaries carry the SDK they were built with, so AppKit gives them this macOS's windows (#876).
 scripts/check-sdk-version.sh "$APP/Contents/MacOS/$EXE" "$APP/Contents/MacOS/CraPluginHost" \

@@ -1,7 +1,6 @@
 #!/bin/bash
 # Downloads the pinned CEF binary distribution into vendor/cef (CEF_DIR overrides) and
 # builds the C++ wrapper library. Safe to re-run; skips what is already there.
-# scripts/build.sh puts the other CPU's copy in vendor/cef-<arch> (CRA_ARCH).
 #
 # Cra ships its own CEF build (scripts/build-cef.sh: H.264/AAC plus the fixes in
 # scripts/cef-patches), published as a GitHub release asset by scripts/publish-cef.sh.
@@ -11,14 +10,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CEF_VERSION="${CEF_VERSION:-156.0.27+ga10dae3+chromium-156.0.8078.96}"
-# Follow the host CPU by default (macosarm64 / macosx64); CEF_ARCH overrides.
-# Note: Spotify's CEF builds index names the Intel platform "macosx64".
-ARCH="${CEF_ARCH:-$([ "$(uname -m)" = arm64 ] && echo macosarm64 || echo macosx64)}"
-NAME="cef_binary_${CEF_VERSION}_${ARCH}_minimal"
+scripts/require-arm64.sh
+NAME="cef_binary_${CEF_VERSION}_macosarm64_minimal"
 # Bump the suffix (codecs2, …) when the build changes but CEF_VERSION does not.
 CEF_RELEASE="${CEF_RELEASE:-cef-${CEF_VERSION%%+*}-codecs7}"
+CEF_REPO="${CEF_REPO:-VictorKildahl/cra}"
 DIR="${CEF_DIR:-vendor/cef}"
-URL="${CEF_URL:-https://github.com/VictorKildahl/cra/releases/download/${CEF_RELEASE}/cef_binary_${ARCH}_minimal.tar.bz2}"
+URL="${CEF_URL:-https://github.com/${CEF_REPO}/releases/download/${CEF_RELEASE}/cef_binary_macosarm64_minimal.tar.bz2}"
 
 mkdir -p "$(dirname "$DIR")"
 # A different pinned build replaces the folder.
@@ -41,13 +39,9 @@ fi
 
 if [ ! -f "$DIR/build/libcef_dll_wrapper/libcef_dll_wrapper.a" ]; then
   echo "Building libcef_dll_wrapper..."
-  case "$ARCH" in
-    macosarm64) TARGET_ARCH=arm64 ;;
-    *)          TARGET_ARCH=x86_64 ;;
-  esac
   cmake -S "$DIR" -B "$DIR/build" -G "Unix Makefiles" \
-    -DCMAKE_BUILD_TYPE=Release -DPROJECT_ARCH="$TARGET_ARCH" -DUSE_SANDBOX=ON \
-    -DCMAKE_OSX_ARCHITECTURES="$TARGET_ARCH" > "$DIR/build-configure.log"
+    -DCMAKE_BUILD_TYPE=Release -DPROJECT_ARCH=arm64 -DUSE_SANDBOX=ON \
+    -DCMAKE_OSX_ARCHITECTURES=arm64 > "$DIR/build-configure.log"
   cmake --build "$DIR/build" --target libcef_dll_wrapper -j "$(sysctl -n hw.ncpu)" > "$DIR/build-wrapper.log"
 fi
 

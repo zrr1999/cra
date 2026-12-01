@@ -4,12 +4,11 @@
 #   reset                             # fresh demo profile, relaunch CraClip, sets WX WY WW WH
 #   guard && rec reorder 6 && glide w:300 m:$((WX+113)),$((WY+676)),800 d m:...,1400 u; waitrec
 #
-# Then encode with cra-website's scripts/release-clip.sh (FPS=120 for these recordings).
-# CraClip is a renamed copy of /Applications/weft.app (bundle id dk.kildahl.cra.clip) with its
+# Then encode with the release website's scripts/release-clip.sh (FPS=120 for these recordings).
+# CraClip is a renamed copy of CRA_CLIP_SOURCE (default /Applications/weft.app) (bundle id dk.kildahl.cra.clip) with its
 # own CRA_DATA_DIR, so it never touches the real Cra; drive it with CRA_COMMAND_FILE lines
 # (`cmd`), plain keys (`key`), ⌘ shortcuts via cliclick, and the pointer via `glide`.
-# Everything here moves the real pointer and keyboard: only run it when Victor has handed
-# over the screen, and ask other sessions (ListAgents + SendMessage) to pause their input.
+# Recording uses the real pointer and keyboard. Reserve the screen before starting.
 
 CLIPS_SRC="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 CLIPS="${CLIPS:-$CLIPS_SRC/../../build/clips}"
@@ -22,7 +21,7 @@ done
 
 APP="$CLIPS/CraClip.app"
 if [[ ! -d "$APP" ]]; then
-  ditto /Applications/weft.app "$APP"
+  ditto "${CRA_CLIP_SOURCE:-/Applications/weft.app}" "$APP" || return 1
   (
     cd "$APP/Contents" && mv MacOS/Cra MacOS/CraClip
     /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable CraClip" -c "Set :CFBundleIdentifier dk.kildahl.cra.clip" -c "Set :CFBundleName CraClip" Info.plist
@@ -88,5 +87,5 @@ rec() {
 }
 waitrec() { wait $RECPID; keys_up; }
 
-# Quit CraClip when done; it can come to the front on Victor's screen.
+# Quit CraClip when done; it can come to the front on the recording display.
 clip_quit() { osascript -e 'tell application id "dk.kildahl.cra.clip" to quit' >/dev/null 2>&1; }

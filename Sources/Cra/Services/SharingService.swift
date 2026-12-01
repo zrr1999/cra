@@ -65,14 +65,6 @@ final class SharingService {
 
     // MARK: - Install count
 
-    private static var arch: String {
-        #if arch(arm64)
-        "arm64"
-        #else
-        "x86_64"
-        #endif
-    }
-
     private static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?" }
 
     /// Once per UTC day, whatever the sharing settings: the install id (made on the first check-in
@@ -81,7 +73,7 @@ final class SharingService {
         guard mayReport, force || InstallCheckIn.isDue(lastSent: state.checkInSentAt, now: clock.now) else { return }
         let id = InstallCheckIn.installID(in: &state)
         file.save(state)
-        let checkIn = InstallCheckIn(id: id, version: Self.version, arch: Self.arch)
+        let checkIn = InstallCheckIn(id: id, version: Self.version, arch: "arm64")
         post(checkIn.json(), to: Sharing.checkInURL(base: endpointBase)) { [weak self] ok in
             guard let self else { return }
             CraLog.note("sharing: check-in \(ok ? "sent" : "not sent")")
@@ -97,10 +89,9 @@ final class SharingService {
     func currentStats() -> UsageStats? {
         guard let store else { return nil }
         let info = Bundle.main.infoDictionary
-        let arch = Self.arch
         return UsageStats(id: UUID(), version: info?["CFBundleShortVersionString"] as? String ?? "?",
                           build: info?["CFBundleVersion"] as? String ?? "?",
-                          os: ProcessInfo.processInfo.operatingSystemVersion, arch: arch,
+                          os: ProcessInfo.processInfo.operatingSystemVersion, arch: "arm64",
                           memoryBytes: ProcessInfo.processInfo.physicalMemory,
                           spaces: store.spaces.count, profiles: store.profiles.count, tabs: store.allTabs().count,
                           extensions: ExtensionStore.shared.entries.count, settings: store.settings)

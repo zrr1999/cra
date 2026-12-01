@@ -514,8 +514,7 @@ built release app with a test profile. Note anything that fails in the release's
   failed: Adobe Target hides the page until its request ends. (The scenario checks the failure and
   that the blocked host is never asked; this needs the real sites.)
 - **Install count:** within an hour of the release going live, Phantom's "Cra installs" site
-  (phantom.kildahl.dk) shows check-ins from the new version under Version, and from Intel too under
-  Chip once Intel Macs have updated. None means released copies aren't checking in (docs/sharing.md,
+  (phantom.kildahl.dk) shows check-ins from the new version under Version and Apple silicon under Chip. None means released copies aren't checking in (docs/sharing.md,
   "Install count"); the `install-checkin` scenario only proves a test copy does.
 
 ### Sync
@@ -691,7 +690,7 @@ built release app with a test profile. Note anything that fails in the release's
 ## Not pinned yet
 
 Each of these needs a change to production code before a test can pin it: a move into
-CraCore (rule 1 in CLAUDE.md), or a `cra://debug` hook a scenario can read. Do the one for an
+CraCore (rule 1 in AGENTS.md), or a `cra://debug` hook a scenario can read. Do the one for an
 issue when a change touches that code anyway.
 
 | Issue | What would let a test pin it |

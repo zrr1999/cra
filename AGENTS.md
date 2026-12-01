@@ -1,10 +1,12 @@
-# Cra: notes for coding agents
+# Working on weft
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says what fits (Arc parity by default, no cloud AI,
 nothing leaves the Mac) and how to send a change. [docs/development.md](docs/development.md)
 has the layout and the tests, and [docs/testing.md](docs/testing.md) has the test rules.
 [docs/reviewing.md](docs/reviewing.md) is what a PR review checks (Arc parity, AppKit over
-SwiftUI, tests that fail without the fix) and how. This file holds the layer rules.
+SwiftUI, tests that fail without the fix) and how. Write pull request titles in English.
+
+The macOS app targets arm64 on Apple silicon. The iPhone app uses its own Xcode target.
 
 ## Layers
 
@@ -56,7 +58,7 @@ run the classes a change touches, and the whole suite in halves.
    `cra://debug` readout a scenario needs as part of the fix. Only what needs a real site, the
    GPU or a human eye becomes a line in docs/release-checklist.md, and the commit says so.
    When a locked test fails, the change broke something that shipped: fix the change, not the
-   test. Only Victor decides that a shipped behaviour changes; then run
+   test. When a maintainer approves a change in shipped behaviour, run
    `scripts/promises.py --update` and name the issue in the commit (docs/testing.md rule 8).
 7. **Everything built and everything reported gets a test.** A feature, on the Mac or the
    iPhone, reported or not, ships with tests that pin what it does: CraCore for the decision, a

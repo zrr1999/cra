@@ -7,13 +7,13 @@
 # check, and the daily-users estimate (docs/release.md, "Channels") adds the recorded counts back.
 set -euo pipefail
 TAG="${1:?usage: scripts/feed-counts.sh <release tag>}"
-REPO="${CRA_REPO:-VictorKildahl/cra}"
+REPO="${CRA_REPO:-zrr1999/weft}"
 NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 gh api "repos/$REPO/releases/tags/$TAG" | python3 -c '
 import json, sys
 now, tag = sys.argv[1], sys.argv[2]
 for asset in sorted(json.load(sys.stdin)["assets"], key=lambda a: a["name"]):
     name, count = asset["name"], asset["download_count"]
-    if name.startswith("appcast") and name.endswith(".xml"):
+    if name in ("appcast.xml", "appcast-stable.xml"):
         print(f"{now}\t{tag}\t{name}\t{count}")
 ' "$NOW" "$TAG"

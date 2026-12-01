@@ -3,8 +3,7 @@ import PackageDescription
 
 // CEF (Chromium Embedded Framework) lives in vendor/cef, fetched by
 // scripts/fetch-cef.sh, with its C++ wrapper built by CMake into
-// vendor/cef/build/libcef_dll_wrapper. A build for the other CPU (scripts/build.sh with
-// CRA_ARCH) points CRA_CEF_DIR at that CPU's copy, vendor/cef-<arch>.
+// vendor/cef/build/libcef_dll_wrapper. CRA_CEF_DIR can point to a local arm64 distribution.
 let cefRoot = Context.environment["CRA_CEF_DIR"] ?? "\(Context.packageDirectory)/vendor/cef"
 
 // Same flags CEF uses for its own wrapper (vendor/cef/cmake/cef_variables.cmake),

@@ -1,11 +1,11 @@
 import Foundation
 
 /// Which releases a Mac updates to (GitHub #476). New takes each release the day it ships; Stable takes a release
-/// once Victor has promoted it (`scripts/promote.sh`), so a release that breaks something can be left behind.
+/// once a maintainer has promoted it (`scripts/promote.sh`), so a release that breaks something can be left behind.
 /// Each Mac keeps its own choice, next to Sparkle's own settings, and starts on New: it is on a New build already,
 /// and Sparkle never installs an older version, so Stable would hold a Mac on what it has.
 ///
-/// Every release carries three feeds per CPU (docs/release.md, "Channels"):
+/// Every release carries two feeds (docs/release.md, "Channels"):
 /// - `appcast.xml`: what every Cra reads, and New. The Stable release, then the newest one, which only a Cra on
 ///   Chrome's engine (0.1.44 and later) may install (`AppcastRelease.firstEngineBuild`), so a Cra on CEF
 ///   (0.1.43 and before) takes Stable. Cra up to 0.1.45 has no channel switch and reads only this feed.
@@ -27,7 +27,7 @@ public enum UpdateChannel: String, CaseIterable, Sendable {
     }
 
     /// The channel's feed, from the build's own (`SUFeedURL`, or a test's `CRA_UPDATE_FEED`): New reads it as it
-    /// is, Stable reads the `appcast-stable` feed beside it (`appcast-intel.xml` → `appcast-stable-intel.xml`).
+    /// is, Stable reads the `appcast-stable` feed beside it (`appcast.xml` → `appcast-stable.xml`).
     public func feedURL(from feed: String) -> String {
         guard self == .stable, let slash = feed.lastIndex(of: "/"),
               feed[feed.index(after: slash)...].hasPrefix("appcast") else { return feed }
@@ -46,7 +46,7 @@ public struct AppcastRelease: Equatable, Sendable {
     public var version: String
     /// "202611131845" (`sparkle:version`), what Sparkle compares.
     public var build: String
-    /// The update archive (`Cra.zip`, `Cra-Intel.zip`).
+    /// The update archive (`weft.zip`).
     public var archiveURL: String
 
     public init(version: String, build: String, archiveURL: String) {

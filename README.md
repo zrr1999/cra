@@ -22,6 +22,8 @@ layer built in, so sites and Chrome extensions work as they do in Chrome.
 
 ## Install
 
+The Mac app requires Apple silicon and macOS 14 or later.
+
 Build weft locally on macOS or for iPhone using the [build instructions](#build-from-source).
 
 ## Coming from Arc

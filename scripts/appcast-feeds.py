@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Writes a release's two Sparkle feeds for one CPU (docs/release.md, "Channels"; GitHub #476):
+"""Writes a release's two Apple silicon Sparkle feeds (docs/release.md, "Channels"; GitHub #476):
 
-  appcast<suffix>.xml         what every Cra reads, and the New channel: the newest release, which only a Cra on
+  appcast.xml         what every Cra reads, and the New channel: the newest release, which only a Cra on
                               Chrome's engine may install (sparkle:minimumUpdateVersion), then the Stable one
-  appcast-stable<suffix>.xml  the Stable channel: the Stable release alone
+  appcast-stable.xml  the Stable channel: the Stable release alone
 
-usage: appcast-feeds.py <out dir> <suffix> <newest feed> <newest version> <stable feed> <stable version>
+usage: appcast-feeds.py <out dir> <newest feed> <newest version> <stable feed> <stable version>
 
 Each feed is an appcast holding that version's <item> (a release's own appcast.xml does). Items are copied as they
 are, signature and release notes included; only minimumUpdateVersion is set or dropped.
@@ -18,8 +18,8 @@ FIRST_ENGINE_BUILD = "202611161309"  # Cra 0.1.44; CraCore's AppcastRelease.firs
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
-    <title>Cra</title>
-    <link>https://crabrowser.app/release-notes</link>
+    <title>weft</title>
+    <link>https://github.com/zrr1999/weft/releases</link>
 """
 FOOTER = """  </channel>
 </rss>
@@ -43,13 +43,13 @@ def engine_only(block):
 
 
 def main():
-    out, suffix, newest_feed, newest_version, stable_feed, stable_version = sys.argv[1:7]
+    out, newest_feed, newest_version, stable_feed, stable_version = sys.argv[1:]
     stable = item(stable_feed, stable_version)
     if newest_version == stable_version:
         main_items = stable
     else:
         main_items = engine_only(item(newest_feed, newest_version)) + stable
-    for name, items in (("appcast%s.xml" % suffix, main_items), ("appcast-stable%s.xml" % suffix, stable)):
+    for name, items in (("appcast.xml", main_items), ("appcast-stable.xml", stable)):
         with open("%s/%s" % (out, name), "w", encoding="utf-8") as f:
             f.write(HEADER + items + FOOTER)
         print("Wrote %s/%s" % (out, name))

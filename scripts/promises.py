@@ -27,7 +27,7 @@ whitespace left out). A tagged test that changes, is renamed or is deleted fails
 does a new one, until the lock is updated:
 
     scripts/promises.py            check the working tree (scripts/test.sh runs it)
-    scripts/promises.py --rev HEAD check a commit instead (the push hook, check-promises-hook.sh)
+    scripts/promises.py --rev HEAD check a commit instead
     scripts/promises.py --update   take the tagged tests as they are now
 
 Update the lock only when the promise itself changes: say in the commit which issue's behaviour

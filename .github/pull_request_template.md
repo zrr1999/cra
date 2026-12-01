@@ -1,7 +1,9 @@
 ## What and why
 
-<!-- What this changes and why. Link the issue: Fixes #123 -->
+<!-- Describe the problem, the change and any related issue. -->
 
 ## How I tested it
 
-<!-- What you ran and clicked. For anything visible, add a screenshot or a short clip, and for an Arc feature, Arc next to Cra. -->
+<!-- Describe what you exercised and observed. For a browser UI change, attach
+a screenshot or recording from the relevant app. Include an Arc comparison
+when the change targets parity. Mention anything that still needs a device. -->

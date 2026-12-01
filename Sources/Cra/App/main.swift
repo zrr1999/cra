@@ -1,6 +1,10 @@
 import AppKit
 import CraCEF
 
+#if !arch(arm64)
+#error("weft for macOS requires Apple silicon.")
+#endif
+
 if CommandLine.arguments.dropFirst().first == ChromiumFilterLists.origin { ChromiumFilterLists.watch() }
 // Chromium's DevTools pipe (extension buttons' popups) can only use descriptors 3 and 4: hold them before AppKit
 // or anything else opens a file, and let go just before Chromium starts (#752).

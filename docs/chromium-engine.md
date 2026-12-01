@@ -13,7 +13,7 @@ CEF one does.
 - **Engine version and security fixes.** CEF skipped Chromium 157, so Cra stayed on 156 and its extended-stable
   fixes. On Chrome's framework Cra builds any Chrome stable tag the day it ships.
 - **Same cost to build.** Cra already builds Chromium for its codecs (scripts/build-cef.sh): ~2.5–4 h a CPU for a
-  full build, ~2 h for a new tag, ~45 GB for the checkout and one output per CPU.
+  full build, ~2 h for a new tag, ~45 GB for the checkout and the arm64 output.
 
 ## Shape
 
@@ -34,7 +34,7 @@ CEF one does.
   browsing data's Cancel did in 0.1.50 (`cra-browser-element-checks.patch`, scenario `clear-browsing-data-cancel`).
   `apply.sh` runs `engine/chromium/check-element-checks.py` after the patches, so a new Chrome that adds such a
   `CHECK` in `chrome/browser` stops the engine build until it is patched into a null check the same way.
-- **CPUs**: arm64 and x64, as every release (docs/release.md).
+- **Release architecture**: arm64 on Apple silicon ([release.md](release.md)).
 
 ## Steps
 
@@ -87,7 +87,7 @@ Fixes that need a signal CEF doesn't give Cra. Each is part of switching over, w
   (YouTube) stays controllable through a ding, so its paused card shows playing during the ding, as Chrome's
   own media controls do.
 
-## Before the switch ships
+## Upstream verification before the November 2026 engine switch
 
 What the scenarios can't reach, checked by hand on a release build (`scripts/release.sh`, signed and notarized):
 

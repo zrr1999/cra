@@ -4,20 +4,20 @@
 #
 #   sync   the tag at depth 1 with its Mac deps and Chrome's PGO profiles, then hooks (~40 min, ~30 GB)
 #   apply  Cra's layer and hooks (engine/chromium/apply.sh)
-#   gen    out/Cra_<arch>/args.gn: official build, ThinLTO + PGO, H.264/AAC (proprietary_codecs)
+#   gen    out/Cra_arm64/args.gn: official build, ThinLTO + PGO, H.264/AAC (proprietary_codecs)
 #   build  the app (Cra.app, Cra's branding: the framework and its helpers)
 #
-# CHROMIUM_TAG (default below), CRA_ARCH (arm64 or x64; default arm64), CHROMIUM_ROOT (default
-# ~/chromium.noindex: .noindex keeps Spotlight out). Needs ~45 GB for one CPU. Never edit this file
+# CHROMIUM_TAG (default below), CHROMIUM_ROOT (default
+# ~/chromium.noindex: .noindex keeps Spotlight out). Needs ~45 GB. Never edit this file
 # while it runs (bash reads it as it goes).
 set -euo pipefail
 CHROMIUM_TAG="${CHROMIUM_TAG:-159.0.8154.45}"
-ARCH="${CRA_ARCH:-arm64}"
 ROOT="${CHROMIUM_ROOT:-$HOME/chromium.noindex}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
+"$REPO/scripts/require-arm64.sh"
 DEPOT="${DEPOT_TOOLS:-$HOME/cef-build.noindex/depot_tools}"
 export PATH="$DEPOT:$PATH" DEPOT_TOOLS_UPDATE=0
-OUT="out/Cra_$ARCH"
+OUT="out/Cra_arm64"
 
 sync() {
   mkdir -p "$ROOT"
@@ -57,7 +57,7 @@ gen() {
   mkdir -p "$ROOT/src/$OUT"
   cat > "$ROOT/src/$OUT/args.gn" <<EOF
 # Written by Cra's scripts/build-chromium.sh.
-target_cpu = "$ARCH"
+target_cpu = "arm64"
 is_official_build = true
 is_debug = false
 is_component_build = false

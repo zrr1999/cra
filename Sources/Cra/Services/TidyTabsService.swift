@@ -100,14 +100,12 @@ final class TidyTabsService {
 
     private static func currentStatus() -> Status {
         // A test copy can stand in a fixed model (CRA_TIDY_FAKE_MODEL=1) where Apple Intelligence is off,
-        // or show Settings as a Mac without it would (=off, =preparing, =ineligible for Intel, =not-offered for
-        // Apple silicon whose Apple Intelligence keeps the model from apps, as in China on macOS 27.3).
+        // or show why an Apple silicon Mac cannot currently use the model.
         switch ProcessInfo.processInfo.environment["CRA_TIDY_FAKE_MODEL"] {
         case "1": return .available
         case "off": return .off
         case "preparing": return .preparing
-        case "ineligible": return Status(reason: .deviceNotEligible, hardware: .intel)
-        case "not-offered": return Status(reason: .deviceNotEligible, hardware: .appleSilicon)
+        case "not-offered", "ineligible": return Status(reason: .deviceNotEligible)
         default: break
         }
         #if canImport(FoundationModels)
@@ -120,26 +118,11 @@ final class TidyTabsService {
             case .unavailable(.deviceNotEligible): reason = .deviceNotEligible
             case .unavailable: reason = .other
             }
-            return Status(reason: reason, hardware: hardware)
+            return Status(reason: reason)
         }
         #endif
         return .needsNewerMacOS
     }
-
-    /// Apple silicon, the Intel copy under Rosetta, or an Intel Mac: FoundationModels says only that
-    /// the device isn't eligible, which on Apple silicon means Apple doesn't offer apps the model (#538).
-    private static let hardware: Status.Hardware = {
-        func flag(_ name: String) -> Bool {
-            var value: Int32 = 0
-            var size = MemoryLayout<Int32>.size
-            return sysctlbyname(name, &value, &size, nil, 0) == 0 && value == 1
-        }
-        #if arch(arm64)
-        return .appleSilicon
-        #else
-        return flag("sysctl.proc_translated") ? .rosetta : .intel
-        #endif
-    }()
 
     /// System Settings ▸ Apple Intelligence & Siri (the Siri-Settings extension's pane).
     static let systemSettingsURL = URL(string: "x-apple.systempreferences:com.apple.Siri-Settings.extension")!

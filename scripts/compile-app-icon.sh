@@ -10,7 +10,7 @@
 # The icon uses macOS 27 features (refraction, the specular highlight inside each segment) that only Xcode 27's
 # actool and ictool read; Xcode 26's can't open the file. On an older Xcode this builds from a copy without them and
 # says so, for day-to-day builds. A release (CRA_RELEASE=1) refuses: it ships the icon as designed, as
-# .github/workflows/release.yml does on Xcode 27.
+# .github/workflows/cd-release.yml does on Xcode 27.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:?usage: scripts/compile-app-icon.sh <out dir>}"

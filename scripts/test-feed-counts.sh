@@ -16,6 +16,7 @@ echo 0.1.40 > "$REPO_COPY/scripts/stable-version"
 grep '^#' scripts/feed-counts.tsv > "$REPO_COPY/scripts/feed-counts.tsv"
 export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.com
 git -C "$REPO_COPY" init -q
+git -C "$REPO_COPY" config commit.gpgSign false
 git -C "$REPO_COPY" add -A
 git -C "$REPO_COPY" commit -q -m "Before promoting"
 # Someone else's work in the same checkout, staged but not theirs to commit yet.
@@ -42,7 +43,7 @@ case "\$1 \$2" in
     else cp "$ROOT/Tests/Fixtures/Appcast/stable.xml" "\$dest/\$pattern"; fi ;;
   "release upload")
     echo "kept before upload: \$(grep -vc '^#' "$REPO_COPY/scripts/feed-counts.tsv")" >> "$LOG" ;;
-  "api repos/VictorKildahl/cra/releases/tags/v0.1.46")
+  "api repos/zrr1999/weft/releases/tags/v0.1.46")
     cat <<'JSON'
 {"assets": [
   {"name": "appcast.xml", "download_count": 1243},
@@ -66,16 +67,16 @@ check() {
 }
 counts() { grep -v '^#' "$REPO_COPY/scripts/feed-counts.tsv" | cut -f2- | tr '\t\n' ' |'; }
 commits() { git -C "$REPO_COPY" rev-list --count HEAD; }
-EXPECTED='v0.1.46 appcast-intel.xml 35|v0.1.46 appcast-stable-intel.xml 0|v0.1.46 appcast-stable.xml 31|v0.1.46 appcast.xml 1243|'
+EXPECTED='v0.1.46 appcast-stable.xml 31|v0.1.46 appcast.xml 1243|'
 
 check "feed-counts.sh lists the feeds' counts, not the archives'" \
   "$("$REPO_COPY/scripts/feed-counts.sh" v0.1.46 | cut -f2- | tr '\t\n' ' |')" "$EXPECTED"
 check "feed-counts.sh stamps each line with the UTC time" \
-  "$("$REPO_COPY/scripts/feed-counts.sh" v0.1.46 | cut -f1 | grep -cE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$')" 4
+  "$("$REPO_COPY/scripts/feed-counts.sh" v0.1.46 | cut -f1 | grep -cE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$')" 2
 
 : > "$LOG"
 "$REPO_COPY/scripts/promote.sh" 0.1.43 --dry-run > "$DIR/dry.out"
-check "a dry run shows the counts" "$(grep -c $'\tv0.1.46\tappcast' "$DIR/dry.out")" 4
+check "a dry run shows the counts" "$(grep -c $'\tv0.1.46\tappcast' "$DIR/dry.out")" 2
 check "a dry run keeps nothing" "$(counts)" ""
 check "a dry run commits nothing" "$(commits)" 1
 check "a dry run uploads nothing" "$(grep -c '^release upload' "$LOG" || true)" 0
@@ -84,10 +85,10 @@ check "a dry run uploads nothing" "$(grep -c '^release upload' "$LOG" || true)" 
 "$REPO_COPY/scripts/promote.sh" 0.1.43 > /dev/null
 check "promoting keeps the counts" "$(counts)" "$EXPECTED"
 check "the counts are kept before the upload starts them over" "$(grep '^kept before upload' "$LOG")" \
-  "kept before upload: 4"
-check "promoting still uploads the feeds" "$(grep -c '^release upload -R VictorKildahl/cra v0.1.46 --clobber' "$LOG")" 1
+  "kept before upload: 2"
+check "promoting still uploads the feeds" "$(grep -c '^release upload -R zrr1999/weft v0.1.46 --clobber' "$LOG")" 1
 check "promoting still sets stable-version" "$(cat "$REPO_COPY/scripts/stable-version")" 0.1.43
-check "promoting commits" "$(git -C "$REPO_COPY" log -1 --format=%s)" "Stable is Cra 0.1.43"
+check "promoting commits" "$(git -C "$REPO_COPY" log -1 --format=%s)" "Stable is weft 0.1.43"
 check "the commit holds stable-version and the counts, nothing else" \
   "$(git -C "$REPO_COPY" show --name-only --format= HEAD | tr '\n' ' ')" "scripts/feed-counts.tsv scripts/stable-version "
 check "other work in the checkout stays staged and uncommitted" "$(git -C "$REPO_COPY" diff --cached --name-only)" other.txt

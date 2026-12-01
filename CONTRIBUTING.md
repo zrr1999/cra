@@ -90,15 +90,32 @@ for either app use the same issue forms, which ask which app it is.
 
 ## Sending a change
 
-1. Fork, branch from `main`, keep the change to one thing.
+1. Fork and branch from `main`. Keep each PR focused. If a change depends on another
+   open PR, branch from that PR and target its branch.
 2. Match the code around you: naming, comments and structure. Doc comments say *why*,
    not what.
-3. Run it, and `scripts/test.sh`. CI builds and signs Cra, runs those tests and launches the
-   app, but none of that sees the screen: say in the PR how you tested it, and add a
-   screenshot or a short clip for anything visible. A fix for a bug that a test could
-   have caught comes with that test ([docs/development.md](docs/development.md#tests)).
+3. Run the app and `scripts/test.sh`. Include a regression test for a bug the suite can
+   exercise. See [development tests](docs/development.md#tests).
 4. Don't touch the release pipeline, signing or the engine pin unless that's the point of
    the PR. Releases are cut by the maintainer.
+
+### Commit messages and pull requests
+
+Commit subjects and English PR titles use the ZenDev `zendev` profile.
+The format is `<gitmoji> <type>(<scope>): <subject>` with an optional scope, for example
+`🐛 fix(tabs): preserve focus when closing a pinned tab` or `📝 docs: explain update channels`.
+The gitmoji must match the change type. GitHub uses the PR title as the squash commit subject.
+The rules and supported types are in [ZenDev's message guide](https://github.com/zendev-lab/zendev/blob/v0.6.0/docs/guides/message-checks.md).
+
+Install [prek](https://prek.j178.dev/) and run `prek install --prepare-hooks --allow-missing-config`
+once per clone. The `commit-msg` hook fixes unambiguous subjects and reports the ones that need
+your choice. The **PR message** check validates the title and the section headings of human-authored PRs.
+
+Use the [PR template](.github/pull_request_template.md). The body may be in Chinese.
+Explain the motivation and final behavior. For browser changes, describe what you did on the Mac or
+iPhone and what you saw. For UI changes, embed a screenshot as a GitHub PR attachment.
+Include the same scene in Arc or Arc Search for parity work and add a recording when motion matters.
+Use the optional sections for material limitations and concrete follow-up work.
 
 [docs/reviewing.md](docs/reviewing.md) lists what a review checks, so you can check it first.
 

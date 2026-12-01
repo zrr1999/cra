@@ -4,7 +4,8 @@
 nothing leaves the Mac) and how to send a change. [docs/development.md](docs/development.md)
 has the layout and the tests, and [docs/testing.md](docs/testing.md) has the test rules.
 [docs/reviewing.md](docs/reviewing.md) is what a PR review checks (Arc parity, AppKit over
-SwiftUI, tests that fail without the fix) and how. Write pull request titles in English.
+SwiftUI, tests that fail without the fix) and how. Use the ZenDev `zendev` profile for
+commits and English pull request titles. Follow the [PR template](.github/pull_request_template.md).
 
 The macOS app targets arm64 on Apple silicon. The iPhone app uses its own Xcode target.
 

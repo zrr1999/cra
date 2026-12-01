@@ -88,7 +88,7 @@ check "the counts are kept before the upload starts them over" "$(grep '^kept be
   "kept before upload: 2"
 check "promoting still uploads the feeds" "$(grep -c '^release upload -R zrr1999/weft v0.1.46 --clobber' "$LOG")" 1
 check "promoting still sets stable-version" "$(cat "$REPO_COPY/scripts/stable-version")" 0.1.43
-check "promoting commits" "$(git -C "$REPO_COPY" log -1 --format=%s)" "Stable is weft 0.1.43"
+check "promoting commits" "$(git -C "$REPO_COPY" log -1 --format=%s)" "🔖 chore(release): promote weft 0.1.43 to Stable"
 check "the commit holds stable-version and the counts, nothing else" \
   "$(git -C "$REPO_COPY" show --name-only --format= HEAD | tr '\n' ' ')" "scripts/feed-counts.tsv scripts/stable-version "
 check "other work in the checkout stays staged and uncommitted" "$(git -C "$REPO_COPY" diff --cached --name-only)" other.txt

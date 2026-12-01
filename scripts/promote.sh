@@ -64,7 +64,7 @@ printf '%s\n' "$VERSION" > scripts/stable-version
 # Committed here, those two files only (a shared checkout may hold other work), so the counts and the
 # Stable version can't be left behind. Pushing stays yours: the next release reads stable-version from main.
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  git commit -q -m "Stable is weft $VERSION" -m "scripts/promote.sh: feeds on $LATEST; their download counts before the upload are in scripts/feed-counts.tsv." \
+  git commit -q -m "🔖 chore(release): promote weft $VERSION to Stable" -m "Record the download counts on $LATEST before replacing its feeds." \
     -- scripts/stable-version scripts/feed-counts.tsv
   echo "Stable is weft $VERSION (feeds on $LATEST), committed as $(git rev-parse --short HEAD). Push main before the next release."
 else
